@@ -10,7 +10,7 @@
   "files.eol": "\n",
   "files.trimTrailingWhitespace": true,
   "files.insertFinalNewline": true,
-  "terminal.integrated.defaultProfile.windows": "PowerShell",
+  "terminal.integrated.defaultProfile.windows": "PowerShell"
   // "js/ts.tsdk.path": "node_modules/typescript/lib",
   // "js/ts.tsdk.promptToUseWorkspaceVersion": true
 }
