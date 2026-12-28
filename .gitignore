@@ -27,8 +27,11 @@ coverage/
 *.tmp
 *.bak
 
-# Local agent state
-.opencode/
+# Local agent state (keep shared agents/commands in git)
+.opencode/storage/
+.opencode/cache/
+.opencode/logs/
+.opencode/*.log
 
 # Editor directories and files
 .vscode/*
