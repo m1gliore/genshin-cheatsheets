@@ -110,4 +110,48 @@ describe('App', () => {
     expect(await screen.findByLabelText('Поиск персонажа')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Валерий' })).toBeInTheDocument();
   });
+
+  it('ищет по русским названиям стихии и оружия, а также по заметкам', async () => {
+    render(<App />);
+    const search = await screen.findByLabelText('Поиск персонажа');
+
+    fireEvent.change(search, { target: { value: 'электро' } });
+    expect(screen.getByRole('button', { name: 'Валерий' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Алёша' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Водяница' })).not.toBeInTheDocument();
+
+    fireEvent.change(search, { target: { value: 'древковое' } });
+    expect(screen.getByRole('button', { name: 'Алёша' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Валерий' })).not.toBeInTheDocument();
+
+    fireEvent.change(search, { target: { value: 'энергии' } });
+    expect(screen.getByRole('button', { name: 'Алёша' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Валерий' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Водяница' })).not.toBeInTheDocument();
+  });
+
+  it('показывает сайдбар при частичной загрузке, ждёт данные карточки и повторяет только упавшие запросы', async () => {
+    mockedFetchWeapons.mockRejectedValueOnce(new Error('Оружие недоступно'));
+    render(<App />);
+
+    const search = await screen.findByLabelText('Поиск персонажа');
+    expect(search).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Валерий' })).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Оружие недоступно');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Водяница' }));
+    expect(
+      screen.getByText('Данные об оружии и артефактах пока недоступны. Повторите загрузку.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Водяница' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить загрузку' }));
+
+    expect(await screen.findByRole('heading', { name: 'Водяница' })).toBeInTheDocument();
+    expect(await screen.findByText('Лучшее оружие')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(mockedFetchCharacters).toHaveBeenCalledTimes(1);
+    expect(mockedFetchArtifacts).toHaveBeenCalledTimes(1);
+    expect(mockedFetchWeapons).toHaveBeenCalledTimes(2);
+  });
 });

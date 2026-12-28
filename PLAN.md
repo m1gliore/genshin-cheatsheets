@@ -2,19 +2,19 @@
 
 ## Батч 1 — клиент: логические баги (P2/P3)
 
-- [ ] App.tsx: AbortController, ApiError, частичное состояние, retry
-- [ ] App.tsx: поиск (trim, ё→е, ранжирование)
-- [ ] App.tsx: aria-label на кнопки фильтров
-- [ ] Tooltip.tsx: key по label, адаптивная ширина
-- [ ] SafeImage.tsx: lazy/async (по согласованию)
-- [ ] constants.ts: claymore.png, дубли iconPath/img, стили фильтров из App
-- [ ] CardWeapons.tsx: убрать || Hydro, иконка по weaponType, key по id
-- [ ] CardArtifacts.tsx: кортеж image, вынести дубль, key по label
-- [ ] CardGameplay.tsx: length > 0, TeamCharacter, подпись «Приоритет», transition
-- [ ] CardProfile.tsx: убрать fallback
-- [ ] index.css: мёртвый CSS
-- [ ] index.html: lang="ru", title
-- [ ] vite.config.js: порт из env
+- [x] App.tsx: AbortController, ApiError, частичное состояние, retry
+- [x] App.tsx: поиск (trim, ё→е, ранжирование)
+- [x] App.tsx: aria-label на кнопки фильтров
+- [x] Tooltip.tsx: key по label, адаптивная ширина
+- [x] SafeImage.tsx: lazy/async (по согласованию)
+- [x] constants.ts: claymore.png, дубли iconPath/img, стили фильтров из App
+- [x] CardWeapons.tsx: убрать || Hydro, иконка по weaponType, key по id
+- [x] CardArtifacts.tsx: кортеж image, вынести дубль, key по label
+- [x] CardGameplay.tsx: length > 0, TeamCharacter, подпись «Приоритет», transition
+- [x] CardProfile.tsx: убрать fallback
+- [x] index.css: мёртвый CSS
+- [x] index.html: lang="ru", title
+- [x] vite.config.js: порт из env
 
 ## Батч 2 — сервер (framework-agnostic)
 

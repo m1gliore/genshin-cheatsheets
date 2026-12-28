@@ -286,7 +286,7 @@ export default function Tooltip({
         ref={triggerRef}
         tabIndex={0}
         aria-describedby={open ? tooltipId : undefined}
-        className="group relative flex w-full cursor-pointer justify-center rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+        className="group relative flex w-full justify-center rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
         onPointerEnter={handlePointerEnter}
         onPointerLeave={handlePointerLeave}
         onPointerDown={handlePointerDown}

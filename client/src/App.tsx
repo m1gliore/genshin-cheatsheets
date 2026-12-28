@@ -1,11 +1,16 @@
 import { useCallback, useState } from 'react';
-import { Loader2, RotateCcw, Search, Sparkles } from 'lucide-react';
+import { AlertTriangle, Loader2, RotateCcw, Search, Sparkles } from 'lucide-react';
 import CharacterCard from './components/CharacterCard/CharacterCard';
 import { ELEMENT_FILTERS, WEAPON_FILTERS } from './config/constants';
 import { ElementType, WeaponType } from '@shared/types';
 import { useGameData } from './hooks/useGameData';
 import { useCharacterDetails } from './hooks/useCharacterDetails';
 import { filterCharacters } from './utils/characterFilters';
+
+interface ResourceError {
+  id: string;
+  message: string;
+}
 
 function Spinner({ label }: { label: string }) {
   return (
@@ -16,33 +21,77 @@ function Spinner({ label }: { label: string }) {
   );
 }
 
+function RetryButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-cyan-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-cyan-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+    >
+      <RotateCcw size={16} aria-hidden="true" />
+      Повторить загрузку
+    </button>
+  );
+}
+
+function ResourceErrorBanner({
+  errors,
+  onRetry,
+}: {
+  errors: ResourceError[];
+  onRetry: () => void;
+}) {
+  return (
+    <div
+      role="alert"
+      className="mb-4 w-full max-w-2xl shrink-0 rounded-2xl border border-red-900/50 bg-slate-900/90 p-4 text-left shadow-xl"
+    >
+      <div className="flex items-start gap-3">
+        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <p className="mb-1 font-semibold text-red-300">Не удалось загрузить часть данных</p>
+          <ul className="list-inside list-disc space-y-1 text-sm text-red-400">
+            {errors.map(({ id, message }) => (
+              <li key={id}>{message}</li>
+            ))}
+          </ul>
+        </div>
+        <RetryButton onClick={onRetry} />
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
-  const {
-    characters: charactersData,
-    artifacts: artifactsData,
-    weapons: weaponsData,
-    loading,
-    error,
-    reload,
-  } = useGameData();
+  const { characters, artifacts, weapons, retryFailed } = useGameData();
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeElement, setActiveElement] = useState<ElementType | null>(null);
   const [activeWeapon, setActiveWeapon] = useState<WeaponType | null>(null);
   const [activeCharId, setActiveCharId] = useState<string | null>(null);
 
+  const cardDataReady = artifacts.data !== null && weapons.data !== null;
+  const cardDataLoading = artifacts.status === 'loading' || weapons.status === 'loading';
+
   const {
     character: activeChar,
     loading: characterLoading,
     error: characterError,
     retry: retryCharacter,
-  } = useCharacterDetails(activeCharId, Boolean(artifactsData && weaponsData));
+  } = useCharacterDetails(activeCharId, cardDataReady);
 
-  const filteredChars = filterCharacters(charactersData, {
+  const characterList = characters.data ?? [];
+  const filteredChars = filterCharacters(characterList, {
     query: searchQuery,
     element: activeElement,
     weaponType: activeWeapon,
   });
+
+  const resourceErrors: ResourceError[] = [
+    { id: 'characters', message: characters.error },
+    { id: 'artifacts', message: artifacts.error },
+    { id: 'weapons', message: weapons.error },
+  ].filter((item): item is ResourceError => item.message !== null);
 
   const toggleElement = useCallback((el: ElementType) => {
     setActiveElement((prev) => (prev === el ? null : el));
@@ -52,7 +101,7 @@ export default function App() {
     setActiveWeapon((prev) => (prev === wp ? null : wp));
   }, []);
 
-  if (loading) {
+  if (characters.status === 'loading' && characters.data === null) {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center text-slate-400">
         <Spinner label="Загрузка данных" />
@@ -60,22 +109,20 @@ export default function App() {
     );
   }
 
-  if (error) {
+  if (characters.status === 'error' && characters.data === null) {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center p-6">
         <div
           role="alert"
-          className="max-w-md rounded-2xl border border-red-900/50 bg-slate-950/60 p-6 text-center"
+          className="w-full max-w-md rounded-2xl border border-red-900/50 bg-slate-950/60 p-6 text-center"
         >
-          <p className="mb-4 text-red-400">{error}</p>
-          <button
-            type="button"
-            onClick={reload}
-            className="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-cyan-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-          >
-            <RotateCcw size={16} aria-hidden="true" />
-            Повторить загрузку
-          </button>
+          <p className="mb-3 font-semibold text-red-300">Не удалось загрузить данные</p>
+          <ul className="mb-4 space-y-1 text-sm text-red-400">
+            {resourceErrors.map(({ id, message }) => (
+              <li key={id}>{message}</li>
+            ))}
+          </ul>
+          <RetryButton onClick={retryFailed} />
         </div>
       </div>
     );
@@ -175,42 +222,55 @@ export default function App() {
       </div>
 
       {/* ПРАВАЯ ЧАСТЬ - КОНТЕНТ: Занимает остаток экрана */}
-      <div className="flex-1 relative h-full flex flex-col items-center justify-center p-8 overflow-hidden">
+      <div className="flex-1 relative h-full flex flex-col items-center p-8 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-950 to-black transition-colors duration-1000 -z-10" />
 
-        {activeCharId ? (
-          characterError ? (
-            <div
-              role="alert"
-              className="max-w-md rounded-2xl border border-red-900/50 bg-slate-900/80 p-6 text-center"
-            >
-              <p className="mb-4 text-red-400">{characterError}</p>
-              <button
-                type="button"
-                onClick={retryCharacter}
-                className="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-cyan-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-              >
-                <RotateCcw size={16} aria-hidden="true" />
-                Повторить
-              </button>
-            </div>
-          ) : characterLoading ? (
-            <Spinner label="Загрузка карточки персонажа" />
-          ) : activeChar && artifactsData && weaponsData ? (
-            <div key={activeChar.id} className="animate-fade-in-up w-full max-w-7xl h-full flex">
-              <CharacterCard
-                character={activeChar}
-                artifacts={artifactsData}
-                weapons={weaponsData}
-              />
-            </div>
-          ) : null
-        ) : (
-          <div className="text-center text-slate-500 animate-pulse">
-            <Sparkles className="w-12 h-12 mx-auto mb-4 opacity-20" aria-hidden="true" />
-            <p className="text-lg">Выберите персонажа для просмотра сборки</p>
-          </div>
+        {resourceErrors.length > 0 && (
+          <ResourceErrorBanner errors={resourceErrors} onRetry={retryFailed} />
         )}
+
+        <div className="relative z-10 flex w-full min-h-0 flex-1 items-center justify-center">
+          {activeCharId ? (
+            characterError ? (
+              <div
+                role="alert"
+                className="max-w-md rounded-2xl border border-red-900/50 bg-slate-900/80 p-6 text-center"
+              >
+                <p className="mb-4 text-red-400">{characterError}</p>
+                <button
+                  type="button"
+                  onClick={retryCharacter}
+                  className="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-cyan-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                >
+                  <RotateCcw size={16} aria-hidden="true" />
+                  Повторить
+                </button>
+              </div>
+            ) : activeChar && artifacts.data !== null && weapons.data !== null ? (
+              <div key={activeChar.id} className="animate-fade-in-up w-full max-w-7xl h-full flex">
+                <CharacterCard
+                  character={activeChar}
+                  artifacts={artifacts.data}
+                  weapons={weapons.data}
+                />
+              </div>
+            ) : characterLoading || cardDataLoading ? (
+              <Spinner label="Загрузка карточки персонажа" />
+            ) : !cardDataReady ? (
+              <div
+                role="status"
+                className="max-w-md rounded-2xl border border-dashed border-slate-700 bg-slate-900/70 p-6 text-center text-sm text-slate-400"
+              >
+                Данные об оружии и артефактах пока недоступны. Повторите загрузку.
+              </div>
+            ) : null
+          ) : (
+            <div className="text-center text-slate-500 animate-pulse">
+              <Sparkles className="w-12 h-12 mx-auto mb-4 opacity-20" aria-hidden="true" />
+              <p className="text-lg">Выберите персонажа для просмотра сборки</p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
