@@ -20,11 +20,23 @@ shared/types.js
 shared/types.d.ts
 shared/*.map
 
+# Tests / caches / temp
+coverage/
+.eslintcache
+.vite/
+*.tmp
+*.bak
+
+# Local agent state
+.opencode/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
+!.vscode/settings.json
 .idea
 .DS_Store
+Thumbs.db
 *.suo
 *.ntvs*
 *.njsproj
