@@ -1,0 +1,578 @@
+[
+  {
+    "id": "valeriy",
+    "name": "Валерий",
+    "element": "Electro",
+    "weaponType": "Sword",
+    "rarity": 4,
+    "image": "/images/characters/valeriy.png",
+    "bestWeaponId": "summit_shaper",
+    "altWeaponIds": [
+      "aquila_favonia",
+      "skyward_blade",
+      "finale_of_the_deep",
+      "calamity_of_eshu"
+    ],
+    "bestArtifactId": "a_day_carved_from_rising_winds",
+    "altArtifactId": "heart_of_the_furnace",
+    "mainStats": {
+      "sands": "Процент от силы атаки",
+      "goblet": "Процент от силы атаки",
+      "circlet": "Процент от силы атаки"
+    },
+    "subStats": [
+      "Процент от силы атаки",
+      "Сила атаки",
+      "Восст. энергии"
+    ],
+    "notes": [
+      "Сила атаки: 2,800 и более.",
+      "Восст. энергии: 160% ~ 180%.",
+      "Приоритет талантов: Атака -> Скилл -> Ульта."
+    ]
+  },
+  {
+    "id": "mitya",
+    "name": "Митя",
+    "element": "Electro",
+    "weaponType": "Catalyst",
+    "rarity": 5,
+    "image": "/images/characters/mitya.png",
+    "bestWeaponId": "starsealed_edict",
+    "altWeaponIds": [
+      "reliquary_of_truth",
+      "lost_prayer_to_the_sacred_winds",
+      "dawning_frost",
+      "winter's_heavy_heart"
+    ],
+    "bestArtifactId": "disenchantment_in_deep_shadows",
+    "altArtifactId": "gilded_dreams",
+    "mainStats": {
+      "sands": "Мастерство стихий",
+      "goblet": "Мастерство стихий",
+      "circlet": "Шанс крит. попадания / Крит. урон"
+    },
+    "subStats": [
+      "Крит. урон",
+      "Шанс крит. попадания",
+      "Мастерство стихий",
+      "Восст. энергии"
+    ],
+    "notes": [
+      "Мастерство стихий: 400 - 500.",
+      "Восст. энергии: 130% ~ 150% / 100% (C1).",
+      "Шанс крит. попадания: 60%~70%.",
+      "Крит. урон: 200% и более.",
+      "Приоритет талантов (ДД): Атака -> Ульта.",
+      "Приоритет талантов (Саб ДД): Скилл -> Ульта."
+    ]
+  },
+  {
+    "id": "vodyanitsa",
+    "name": "Водяница",
+    "element": "Hydro",
+    "weaponType": "Catalyst",
+    "rarity": 5,
+    "image": "/images/characters/vodyanitsa.png",
+    "bestWeaponId": "hymn_of_the_maelstrom",
+    "altWeaponIds": [
+      "thrilling_tales_of_dragon_slayers",
+      "jadefall's_splendor",
+      "everlasting_moonglow",
+      "prototype_amber"
+    ],
+    "bestArtifactId": "tenacity_of_the_millelith",
+    "altArtifactId": "song_of_days_past",
+    "mainStats": {
+      "sands": "Процент от HP",
+      "goblet": "Процент от HP",
+      "circlet": "Процент от HP"
+    },
+    "subStats": [
+      "Процент от HP",
+      "HP",
+      "Восст. энергии"
+    ],
+    "notes": [
+      "HP: 65000 и более."
+    ],
+    "gameplay": {
+      "teamIds": [
+        "freeze",
+        "star_dispersion"
+      ],
+      "talents": [
+        {
+          "name": "Элем. навык (E)",
+          "priority": "high",
+          "desc": "Основа геймплея. Обеспечивает лечение и срезает резисты (Гидро, Крио, Анемо). Качать до максимума."
+        },
+        {
+          "name": "Взрыв стихии (Q)",
+          "priority": "medium",
+          "desc": "Наносит разовый Гидро урон. Качать по желанию, так как урон вторичен, а применение ситуативно."
+        },
+        {
+          "name": "Обычная атака",
+          "priority": "low",
+          "desc": "Вообще не используется в ротациях. Можно смело игнорировать и не тратить ресурсы."
+        }
+      ],
+      "constellations": [
+        {
+          "level": 1,
+          "desc": "При исцелении дает отряду бонус Силы Атаки, зависящий от максимального HP Водяницы.",
+          "isKey": false
+        },
+        {
+          "level": 2,
+          "desc": "Дает огромный бафф Крит. Урона для Гидро, Крио и реакций Звёздного рассеивания. Лучшая ранняя конста.",
+          "isKey": true
+        },
+        {
+          "level": 3,
+          "desc": "Увеличивает уровень Элементального навыка на 3.",
+          "isKey": false
+        },
+        {
+          "level": 4,
+          "desc": "Усиливает хил для союзников с низким здоровьем или баффает макс. HP самой Водянице.",
+          "isKey": false
+        },
+        {
+          "level": 5,
+          "desc": "Увеличивает уровень Взрыва стихии на 3.",
+          "isKey": false
+        },
+        {
+          "level": 6,
+          "desc": "Раздает баффы от С2 на всю команду и дополнительно разгоняет урон Звёздных реакций.",
+          "isKey": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "vesna",
+    "name": "Весна",
+    "element": "Anemo",
+    "weaponType": "Sword",
+    "rarity": 5,
+    "image": "/images/characters/vesna.png",
+    "bestWeaponId": "beyond_the_chrysalis",
+    "altWeaponIds": [
+      "whitelake_frostfeather",
+      "azurelight",
+      "emberwell",
+      "heretic's_molten_blade",
+      "silver_light"
+    ],
+    "bestArtifactId": "scarlet_proof",
+    "altArtifactId": "viridescent_venerer",
+    "mainStats": {
+      "sands": "Процент от силы атаки",
+      "goblet": "Процент от силы атаки",
+      "circlet": "Шанс крит. попадания / Крит. урон"
+    },
+    "subStats": [
+      "Крит. урон",
+      "Шанс крит. попадания",
+      "Процент от силы атаки",
+      "Мастерство стихий"
+    ],
+    "notes": [
+      "Сила атаки: 2,000~3,000.",
+      "Восст. энергии: 100%~135%.",
+      "Шанс крит. попадания: 50%~60%.",
+      "Крит. урон: 180% и более.",
+      "Мастерство стихий: 120 - 180.",
+      "Приоритет талантов: Скилл -> Ульта."
+    ]
+  },
+  {
+    "id": "alyosha",
+    "name": "Алёша",
+    "element": "Electro",
+    "weaponType": "Polearm",
+    "rarity": 4,
+    "image": "/images/characters/alyosha.png",
+    "bestWeaponId": "engulfing_lightning",
+    "altWeaponIds": [
+      "symphonist_of_scents",
+      "skyward_spine",
+      "favonius_lance",
+      "tamayuratei_no_ohanashi"
+    ],
+    "bestArtifactId": "noblesse_oblige",
+    "altArtifactId": "heart_of_the_furnace",
+    "mainStats": {
+      "sands": "Процент от силы атаки / Восст. энергии",
+      "goblet": "Процент от силы атаки",
+      "circlet": "Процент от силы атаки / Шанс крит. попадания (Фавоний)"
+    },
+    "subStats": [
+      "Восст. энергии",
+      "Процент от силы атаки",
+      "Сила атаки",
+      "Шанс крит. попадания (Фавоний)"
+    ],
+    "notes": [
+      "Восст. энергии: 180%~230%.",
+      "Сила атаки: 2,000~3,000.",
+      "Шанс крит. попадания: 50%~60% (Фавоний).",
+      "Приоритет талантов: Ульта -> Скилл."
+    ]
+  },
+  {
+    "id": "odette",
+    "name": "Одетта",
+    "element": "Cryo",
+    "weaponType": "Sword",
+    "rarity": 5,
+    "image": "/images/characters/odette.png",
+    "bestWeaponId": "whitelake_frostfeather",
+    "altWeaponIds": [
+      "azurelight",
+      "freedom-sworn",
+      "finale_of_the_deep",
+      "emberwell"
+    ],
+    "bestArtifactId": "heart_of_the_furnace",
+    "altArtifactId": "disenchantment_in_deep_shadows",
+    "mainStats": {
+      "sands": "Процент от силы атаки",
+      "goblet": "Процент от силы атаки",
+      "circlet": "Шанс крит. попадания / Крит. урон"
+    },
+    "subStats": [
+      "Крит. урон",
+      "Шанс крит. попадания",
+      "Процент от силы атаки",
+      "Мастерство стихий"
+    ],
+    "notes": [
+      "Сила атаки: 2,000~3,000.",
+      "Восст. энергии: 125%~145%.",
+      "Шанс крит. попадания: 50%~60%.",
+      "Крит. урон: 180% и более.",
+      "Мастерство стихий: 150 - 200.",
+      "Приоритет талантов: Скилл."
+    ]
+  },
+  {
+    "id": "cryo_traveler",
+    "name": "Крио Путешественник",
+    "element": "Cryo",
+    "weaponType": "Sword",
+    "rarity": 5,
+    "image": "/images/characters/traveler.png",
+    "bestWeaponId": "exaiphanes_blade",
+    "altWeaponIds": [
+      "primordial_jade_cutter",
+      "wolf-fang",
+      "emberwell",
+      "harbinger_of_dawn"
+    ],
+    "bestArtifactId": "disenchantment_in_deep_shadows",
+    "altArtifactId": "heart_of_the_furnace",
+    "mainStats": {
+      "sands": "Процент от силы атаки",
+      "goblet": "Процент от силы атаки",
+      "circlet": "Крит. урон / Шанс крит. попадания"
+    },
+    "subStats": [
+      "Крит. урон",
+      "Шанс крит. попадания",
+      "Процент от силы атаки",
+      "Восст. энергии"
+    ],
+    "notes": [
+      "Сила атаки: ~2,400.",
+      "Восст. энергии: 125%~145%.",
+      "Шанс крит. попадания: ~70%.",
+      "Крит. урон: 140% и более.",
+      "Мастерство стихий: 150 - 200.",
+      "Приоритет талантов (ДД): Атака -> Ульта.",
+      "Приоритет талантов (Саб ДД): Ульта -> Атака."
+    ]
+  },
+  {
+    "id": "sandrone",
+    "name": "Сандроне",
+    "element": "Cryo",
+    "weaponType": "Claymore",
+    "rarity": 5,
+    "image": "/images/characters/sandrone.png",
+    "bestWeaponId": "a_teaspoon_of_transcendence",
+    "altWeaponIds": [
+      "a_thousand_blazing_suns",
+      "redhorn_stonethresher",
+      "mailed_flower",
+      "tidal_shadow"
+    ],
+    "bestArtifactId": "disenchantment_in_deep_shadows",
+    "altArtifactId": "gilded_dreams",
+    "mainStats": {
+      "sands": "Процент от силы атаки",
+      "goblet": "Процент от силы атаки",
+      "circlet": "Крит. урон / Шанс крит. попадания"
+    },
+    "subStats": [
+      "Восст. энергии",
+      "Крит. урон",
+      "Шанс крит. попадания",
+      "Процент от силы атаки",
+      "Мастерство стихий"
+    ],
+    "notes": [
+      "Сила атаки: 2,000 и более",
+      "Восст. энергии: 125%~145%.",
+      "Шанс крит. попадания: ~50-60%.",
+      "Крит. урон: 180% и более.",
+      "Мастерство стихий: 150 - 200.",
+      "Приоритет талантов: Атака -> Ульта -> Скилл."
+    ]
+  },
+  {
+    "id": "nicole",
+    "name": "Николь",
+    "element": "Pyro",
+    "weaponType": "Catalyst",
+    "rarity": 5,
+    "image": "/images/characters/nicole.png",
+    "bestWeaponId": "angelos'_heptades",
+    "altWeaponIds": [
+      "starcaller's_watch",
+      "skyward_atlas",
+      "thrilling_tales_of_dragon_slayers",
+      "oathsworn_eye"
+    ],
+    "bestArtifactId": "celestial_gift",
+    "altArtifactId": "noblesse_oblige",
+    "mainStats": {
+      "sands": "Процент от силы атаки / Восст. энергии",
+      "goblet": "Процент от силы атаки",
+      "circlet": "Процент от силы атаки"
+    },
+    "subStats": [
+      "Процент от силы атаки",
+      "Восст. энергии",
+      "Сила атаки"
+    ],
+    "notes": [
+      "Сила атаки: 3,000~4,000.",
+      "Восст. энергии: ~170% (два Пиро) / ~150% (три Пиро).",
+      "Приоритет талантов: Скилл -> Ульта."
+    ]
+  },
+  {
+    "id": "lohen",
+    "name": "Лоэн",
+    "element": "Cryo",
+    "weaponType": "Polearm",
+    "rarity": 5,
+    "image": "/images/characters/lohen.png",
+    "bestWeaponId": "disaster_and_remorse",
+    "altWeaponIds": [
+      "staff_of_homa",
+      "fractured_halo",
+      "primordial_jade_winged-spear",
+      "sacrificer's_staff"
+    ],
+    "bestArtifactId": "a_day_carved_from_rising_winds",
+    "altArtifactId": "blizzard_strayer",
+    "mainStats": {
+      "sands": "Процент от силы атаки",
+      "goblet": "Бонус Крио урона / Процент от силы атаки",
+      "circlet": "Крит. урон / Шанс крит. попадания"
+    },
+    "subStats": [
+      "Крит. урон",
+      "Шанс крит. попадания",
+      "Процент от силы атаки",
+      "Восст. энергии"
+    ],
+    "notes": [
+      "Сила атаки: 2,000 и более.",
+      "Восст. энергии: 100%~130%.",
+      "Шанс крит. попадания: 50%~60%.",
+      "Крит. урон: 175% и более.",
+      "Мастерство стихий: 50 - 200.",
+      "Приоритет талантов: Скилл -> Ульта."
+    ]
+  },
+  {
+    "id": "prune",
+    "name": "Прюн",
+    "element": "Anemo",
+    "weaponType": "Catalyst",
+    "rarity": 4,
+    "image": "/images/characters/prune.png",
+    "bestWeaponId": "skyward_atlas",
+    "altWeaponIds": [
+      "memory_of_dust",
+      "thrilling_tales_of_dragon_slayers",
+      "oathsworn_eye",
+      "favonius_codex"
+    ],
+    "bestArtifactId": "viridescent_venerer",
+    "altArtifactId": "a_day_carved_from_rising_winds",
+    "mainStats": {
+      "sands": "Процент от силы атаки / Восст. энергии",
+      "goblet": "Процент от силы атаки",
+      "circlet": "Процент от силы атаки"
+    },
+    "subStats": [
+      "Процент от силы атаки",
+      "Сила атаки",
+      "Восст. энергии"
+    ],
+    "notes": [
+      "Сила атаки: 2,500 и более.",
+      "Восст. энергии: 130%~150%.",
+      "Приоритет талантов: Ульта -> Скилл."
+    ]
+  },
+  {
+    "id": "linnea",
+    "name": "Линнея",
+    "element": "Geo",
+    "weaponType": "Bow",
+    "rarity": 5,
+    "image": "/images/characters/linnea.png",
+    "bestWeaponId": "golden_frostbound_oath",
+    "altWeaponIds": [
+      "aqua_simulacra",
+      "polar_star",
+      "the_stringless",
+      "favonius_warbow"
+    ],
+    "bestArtifactId": "aubade_of_morningstar_and_moon",
+    "altArtifactId": "husk_of_opulent_dreams",
+    "mainStats": {
+      "sands": "Процент от защиты",
+      "goblet": "Процент от защиты",
+      "circlet": "Шанс крит. попадания / Крит. урон"
+    },
+    "subStats": [
+      "Шанс крит. попадания",
+      "Крит. урон",
+      "Процент от защиты",
+      "Мастерство стихий",
+      "Восст. энергии"
+    ],
+    "notes": [
+      "Защита: 2,000 и более",
+      "Шанс крит. попадания: 60~70%.",
+      "Крит. урон: 150% и более.",
+      "Восст. энергии: 110%~140% (два Гео) / 130%~170% (соло Гео).",
+      "Мастерство стихий: 100 - 200.",
+      "Приоритет талантов: Скилл -> Ульта."
+    ]
+  },
+  {
+    "id": "varka",
+    "name": "Варка",
+    "element": "Anemo",
+    "weaponType": "Claymore",
+    "rarity": 5,
+    "image": "/images/characters/varka.png",
+    "bestWeaponId": "gest_of_the_mighty_wolf",
+    "altWeaponIds": [
+      "a_thousand_blazing_suns",
+      "redhorn_stonethresher",
+      "serpent_spine",
+      "tidal_shadow"
+    ],
+    "bestArtifactId": "a_day_carved_from_rising_winds",
+    "altArtifactId": "2_atk_pieces",
+    "mainStats": {
+      "sands": "Процент от силы атаки",
+      "goblet": "Процент от силы атаки / Бонус элем. урона",
+      "circlet": "Крит. урон / Шанс крит. попадания"
+    },
+    "subStats": [
+      "Шанс крит. попадания",
+      "Крит. урон",
+      "Процент от силы атаки",
+      "Восст. энергии",
+      "Мастерство стихий"
+    ],
+    "notes": [
+      "Сила атаки: 2,500~3,000",
+      "Шанс крит. попадания: 70~80%.",
+      "Крит. урон: 200% и более.",
+      "Восст. энергии: 100%~130%.",
+      "Приоритет талантов: Скилл -> Ульта."
+    ]
+  },
+  {
+    "id": "columbina",
+    "name": "Коломбина",
+    "element": "Hydro",
+    "weaponType": "Catalyst",
+    "rarity": 5,
+    "image": "/images/characters/columbina.png",
+    "bestWeaponId": "nocturne's_curtain_call",
+    "altWeaponIds": [
+      "reliquary_of_truth",
+      "prototype_amber",
+      "sacrificial_jade",
+      "lost_prayer_to_the_sacred_winds"
+    ],
+    "bestArtifactId": "aubade_of_morningstar_and_moon",
+    "altArtifactId": "night_of_the_sky's_unveiling",
+    "mainStats": {
+      "sands": "Процент от HP / Восст. энергии",
+      "goblet": "Процент от HP",
+      "circlet": "Шанс крит. попадания / Крит. урон"
+    },
+    "subStats": [
+      "Процент от HP",
+      "HP",
+      "Восст. энергии",
+      "Крит. урон",
+      "Шанс крит. попадания",
+      "Мастерство стихий"
+    ],
+    "notes": [
+      "HP: 30,000~35,000",
+      "Шанс крит. попадания: 60~80%.",
+      "Крит. урон: 160~200% и более.",
+      "Восст. энергии: ~160% (оружие на Восст. энергии) / ~180%.",
+      "Приоритет талантов: Скилл -> Ульта."
+    ]
+  },
+  {
+    "id": "illuga",
+    "name": "Иллуга",
+    "element": "Geo",
+    "weaponType": "Polearm",
+    "rarity": 4,
+    "image": "/images/characters/illuga.png",
+    "bestWeaponId": "favonius_lance",
+    "altWeaponIds": [
+      "dragon's_bane",
+      "kitain_cross_spear",
+      "staff_of_the_scarlet_sands",
+      "ballad_of_the_fjords"
+    ],
+    "bestArtifactId": "silken_moon's_serenade",
+    "altArtifactId": "2_em_pieces",
+    "mainStats": {
+      "sands": "Мастерство стихий / Восст. энергии",
+      "goblet": "Мастерство стихий",
+      "circlet": "Мастерство стихий"
+    },
+    "subStats": [
+      "Мастерство стихий",
+      "Восст. энергии"
+    ],
+    "notes": [
+      "Мастерство стихий: 750 и более.",
+      "Восст. энергии: 140%~160% (Фавоний) / 160%~180%.",
+      "Шанс крит. попадания: 40~50% (Фавоний).",
+      "Приоритет талантов: Ульта -> Скилл."
+    ]
+  }
+]
