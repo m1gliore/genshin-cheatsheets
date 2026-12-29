@@ -31,6 +31,8 @@ coverage/
 .opencode/storage/
 .opencode/cache/
 .opencode/logs/
+.opencode/artifacts/
+.opencode/screenshots/
 .opencode/*.log
 
 # Editor directories and files
