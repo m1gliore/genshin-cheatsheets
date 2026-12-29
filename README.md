@@ -77,17 +77,21 @@ NODE_ENV=production PORT=5000 CORS_ORIGIN=https://app.example.com yarn workspace
 ```text
 client/
   src/
-    api.ts                  — fetch-обёртка и VITE_API_URL
+    api.ts                     — fetch-обёртка и VITE_API_URL
     utils/
-      characterFilters.ts   — поиск (trim, регистр, ё → е) и фильтры списка
+      characterFilters.ts      — поиск (trim, регистр, ё → е) и фильтры списка
     hooks/
-      useGameData.ts        — загрузка справочников, отмена, повтор
-      useCharacterDetails.ts — загрузка карточки по id с кэшем
+      useGameData.ts           — загрузка справочников, отмена, повтор
+      useCharacterDetails.ts   — загрузка карточки по id с кэшем
+      useCharacterSelection.ts — выбор персонажа и синхронизация с URL (?char=)
     components/
-      CharacterCard/        — профиль, оружие, артефакты, геймплей
-      ui/                   — Tooltip, SafeImage, RarityStars, ErrorBoundary
-    config/constants.ts     — конфигурация стихий/оружия и Tailwind-классов
-    test/                   — setup и фикстуры компонентных тестов
+      Sidebar/                 — Sidebar.tsx и Filters.tsx: поиск и фильтры стихий/оружия
+      CharacterList/           — CharacterList.tsx: список персонажей (используется в Sidebar)
+      CharacterCard/           — профиль, оружие, артефакты, геймплей
+      ui/                      — Tooltip, SafeImage, RarityStars, ErrorBoundary,
+                                 Spinner, RetryButton, ResourceErrorBanner
+    config/constants.ts        — конфигурация стихий/оружия и Tailwind-классов
+    test/                      — setup и фикстуры компонентных тестов
 server/
   data/                     — JSON-данные
   tests/                    — тесты схем, валидатора, dataService, конфига и API (Vitest)
@@ -162,8 +166,8 @@ shared/
 ## Тесты и CI
 
 - `yarn test` запускает Vitest в двух workspace:
-  - `server/tests/` — тесты zod-схем и семантического валидатора, `dataService` (eager-загрузка, mtime, ошибки), `config` и интеграционные тесты API через `createApp()` (сервер слушает случайный порт localhost);
-  - `client/src/**/*.test.ts(x)` — поиск и фильтры в `App`, состояния компонентов карточек, доступность тултипа, целостность конфигурации иконок.
+  - `server/tests/` — `config.test.ts`, `dataService.test.ts` (eager-загрузка, mtime, ошибки), `dataValidation.test.ts` (zod-схемы и семантический валидатор) и `api.test.ts` (интеграционные тесты API через `createApp()`, сервер слушает случайный порт localhost);
+  - `client/src/**/*.test.ts(x)` — поиск и фильтры, `App.test.tsx` (включая деплинк `?char=` и частичную загрузку), `useCharacterSelection.test.ts` (URL, `replaceState`, `popstate`), состояния компонентов карточек, доступность тултипа, целостность конфигурации иконок и `api.ts`.
 - GitHub Actions (`.github/workflows/ci.yml`, Node 22) выполняет `yarn install --frozen-lockfile`, `yarn validate:data`, `yarn typecheck`, `yarn lint`, `yarn format:check`, `yarn test` и `yarn build`.
 - Форматирование — Prettier (`.prettierrc.json`, `.prettierignore`); отступы и окончания строк описаны также в `.editorconfig`. Папки `server/data`, `client/public` и `CODE_REVIEW.md` исключены из Prettier, JSON-данные сохраняют CRLF и не имеют завершающего перевода строки.
 
