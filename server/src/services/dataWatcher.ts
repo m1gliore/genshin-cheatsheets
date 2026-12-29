@@ -17,7 +17,7 @@ export function watchGameData(): () => void {
       timer = null;
       try {
         reloadGameData();
-        console.log('🔄 Данные перезагружены из server/data');
+        console.log(`🔄 Данные перезагружены из ${DATA_DIR}`);
       } catch (error) {
         const reason = error instanceof Error ? error.message : String(error);
         console.error(`❌ Не удалось перезагрузить данные, используются предыдущие:\n${reason}`);

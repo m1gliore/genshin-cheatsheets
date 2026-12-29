@@ -31,7 +31,14 @@ export default defineConfig([
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser,
-      parserOptions: { ecmaFeatures: { jsx: true } },
+      parserOptions: {
+        ecmaFeatures: { jsx: true },
+        // В ESLint 10 при `eslint .` из корня в одном процессе грузятся и
+        // корневой eslint.config.mjs, и этот конфиг. Без явного tsconfigRootDir
+        // typescript-eslint пытается вывести его из стека и падает из-за двух
+        // кандидатов (корень и client).
+        tsconfigRootDir: import.meta.dirname,
+      },
     },
   },
 ]);

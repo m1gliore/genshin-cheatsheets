@@ -1,21 +1,38 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import type { ZodIssue } from 'zod';
+import { GameDataSchema, type ParsedGameData, type RawGameData } from '../schemas/gameData';
 
-const ELEMENTS = new Set(['Hydro', 'Cryo', 'Pyro', 'Electro', 'Anemo', 'Geo', 'Dendro']);
-const WEAPON_TYPES = new Set(['Catalyst', 'Sword', 'Claymore', 'Polearm', 'Bow']);
-const PRIORITIES = new Set(['high', 'medium', 'low']);
-
-export interface RawGameData {
-  characters: unknown;
-  artifacts: unknown;
-  weapons: unknown;
-  teams: unknown;
-}
+export type { ParsedGameData, RawGameData };
+export { parseGameData } from '../schemas/gameData';
 
 export interface ValidationOptions {
   /** Если указан, проверяется наличие файлов изображений в public-каталоге клиента. */
   publicDir?: string;
 }
+
+const CANONICAL_ATOMIC_STATS = new Set([
+  'HP',
+  'Сила атаки',
+  'Защита',
+  'Процент от HP',
+  'Процент от силы атаки',
+  'Процент от защиты',
+  'Мастерство стихий',
+  'Восст. энергии',
+  'Шанс крит. попадания',
+  'Крит. урон',
+  'Бонус лечения',
+  'Бонус физ. урона',
+  'Бонус элем. урона',
+  'Бонус Гидро урона',
+  'Бонус Крио урона',
+  'Бонус Пиро урона',
+  'Бонус Электро урона',
+  'Бонус Анемо урона',
+  'Бонус Гео урона',
+  'Бонус Дендро урона',
+]);
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -23,45 +40,102 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 const isNonEmptyString = (value: unknown): value is string =>
   typeof value === 'string' && value.trim().length > 0;
 
+/** Разбирает строку стата на атомарные названия: «/» разделяет варианты, скобки — уточнения. */
+export function parseStatAtoms(value: string): string[] {
+  return value
+    .replace(/\([^)]*\)/g, '')
+    .split('/')
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+}
+
+interface FormattedIssue {
+  path: string;
+  message: string;
+  basicTypeError: boolean;
+}
+
+function formatIssuePath(segments: ReadonlyArray<PropertyKey>): string {
+  let result = '';
+  for (const segment of segments) {
+    if (typeof segment === 'number') {
+      result += `[${segment}]`;
+    } else {
+      const key = String(segment);
+      result = result ? `${result}.${key}` : key;
+    }
+  }
+  return result || 'данные';
+}
+
+function collectIssues(
+  issue: ZodIssue,
+  parentPath: ReadonlyArray<PropertyKey> = [],
+): FormattedIssue[] {
+  const path = [...parentPath, ...issue.path];
+
+  if (issue.code === 'invalid_union') {
+    const deepNested = issue.errors.flatMap((group) =>
+      group.filter((nestedIssue) => nestedIssue.path.length > 0),
+    );
+    if (deepNested.length > 0) {
+      return deepNested.flatMap((nestedIssue) => collectIssues(nestedIssue, path));
+    }
+
+    const nested = issue.errors.flatMap((group) =>
+      group.flatMap((nestedIssue) => collectIssues(nestedIssue, path)),
+    );
+    const specific = nested.filter((item) => !item.basicTypeError);
+    if (specific.length > 0) {
+      return specific;
+    }
+    return [{ path: formatIssuePath(path), message: issue.message, basicTypeError: false }];
+  }
+
+  const basicTypeError = issue.code === 'invalid_type' || issue.code === 'invalid_value';
+  let message = issue.message;
+  if (issue.code === 'unrecognized_keys') {
+    message = `лишние поля: ${issue.keys.join(', ')}`;
+  } else if (basicTypeError && /^Invalid input/.test(message)) {
+    message = 'недопустимое значение';
+  }
+
+  return [{ path: formatIssuePath(path), message, basicTypeError }];
+}
+
+function formatSchemaErrors(issues: readonly ZodIssue[]): string[] {
+  const messages = new Set<string>();
+  for (const issue of issues) {
+    for (const formatted of collectIssues(issue)) {
+      messages.add(`${formatted.path}: ${formatted.message}`);
+    }
+  }
+  return [...messages];
+}
+
 function checkImage(
   value: unknown,
   where: string,
   publicDir: string | undefined,
   errors: string[],
 ): void {
-  if (!isNonEmptyString(value)) {
-    errors.push(`${where}: путь к изображению должен быть непустой строкой`);
-    return;
-  }
+  if (!isNonEmptyString(value)) return;
+
   if (!value.startsWith('/images/')) {
     errors.push(`${where}: путь к изображению должен начинаться с /images/ (${value})`);
     return;
   }
   if (!publicDir) return;
 
-  const absolutePath = path.join(publicDir, value);
+  const root = path.resolve(publicDir);
+  const absolutePath = path.join(root, value);
   if (
-    !absolutePath.startsWith(publicDir + path.sep) ||
+    !absolutePath.startsWith(root + path.sep) ||
     !fs.existsSync(absolutePath) ||
     !fs.statSync(absolutePath).isFile()
   ) {
     errors.push(`${where}: файл изображения не найден: ${value}`);
   }
-}
-
-function checkStringArray(value: unknown, where: string, errors: string[], minLength = 0): void {
-  if (!Array.isArray(value)) {
-    errors.push(`${where}: ожидался массив строк`);
-    return;
-  }
-  if (value.length < minLength) {
-    errors.push(`${where}: ожидалось минимум ${minLength} элемент(ов), получено ${value.length}`);
-  }
-  value.forEach((item, index) => {
-    if (!isNonEmptyString(item)) {
-      errors.push(`${where}[${index}]: ожидалась непустая строка`);
-    }
-  });
 }
 
 function checkUniqueStrings(value: unknown, where: string, errors: string[]): void {
@@ -77,11 +151,28 @@ function checkUniqueStrings(value: unknown, where: string, errors: string[]): vo
 }
 
 function checkStatName(value: unknown, where: string, errors: string[]): void {
-  if (typeof value !== 'string') return;
+  if (!isNonEmptyString(value)) return;
   if (value.includes('%')) {
     errors.push(
       `${where}: используйте словесное обозначение стата без "%" (например, "Процент от HP")`,
     );
+    return;
+  }
+
+  const withoutNotes = value.replace(/\([^)]*\)/g, '');
+  if (/[()]/.test(withoutNotes)) {
+    errors.push(`${where}: некорректные скобки в стате "${value}"`);
+    return;
+  }
+  if (withoutNotes.split('/').some((part) => part.trim().length === 0)) {
+    errors.push(`${where}: пустой стат в составной строке "${value}"`);
+    return;
+  }
+
+  for (const atom of parseStatAtoms(value)) {
+    if (!CANONICAL_ATOMIC_STATS.has(atom)) {
+      errors.push(`${where}: неизвестный стат "${atom}" (строка "${value}")`);
+    }
   }
 }
 
@@ -107,25 +198,19 @@ function checkGameplay(
   characterId: string,
   characterNames: Map<string, string>,
   teamIds: Set<string>,
-  options: ValidationOptions,
   errors: string[],
 ): void {
   const where = `characters.${characterId}.gameplay`;
   const { gameplay } = character;
+  if (!isObject(gameplay)) return;
 
-  if (!isObject(gameplay)) {
-    errors.push(`${where}: ожидался объект`);
-    return;
-  }
-
-  if (!Array.isArray(gameplay.teamIds)) {
-    errors.push(`${where}.teamIds: ожидался массив id команд`);
-  } else {
+  if (Array.isArray(gameplay.teamIds)) {
     const seenTeamIds = new Set<string>();
     gameplay.teamIds.forEach((teamId, index) => {
+      if (!isNonEmptyString(teamId)) return;
       const teamWhere = `${where}.teamIds[${index}]`;
-      if (!isNonEmptyString(teamId) || !teamIds.has(teamId)) {
-        errors.push(`${teamWhere}: команда "${String(teamId)}" не найдена в teams.json`);
+      if (!teamIds.has(teamId)) {
+        errors.push(`${teamWhere}: команда "${teamId}" не найдена в teams.json`);
         return;
       }
       if (seenTeamIds.has(teamId)) {
@@ -136,58 +221,41 @@ function checkGameplay(
     });
   }
 
-  if (!Array.isArray(gameplay.talents)) {
-    errors.push(`${where}.talents: ожидался массив`);
-  } else {
+  if (Array.isArray(gameplay.talents)) {
     const seenTalentNames = new Set<string>();
     gameplay.talents.forEach((talent, index) => {
+      if (!isObject(talent)) return;
       const talentWhere = `${where}.talents[${index}]`;
-      if (!isObject(talent)) {
-        errors.push(`${talentWhere}: ожидался объект`);
-        return;
-      }
       const name = isNonEmptyString(talent.name) ? talent.name : '';
-      if (!name) {
-        errors.push(`${talentWhere}.name: ожидалась непустая строка`);
-      } else if (seenTalentNames.has(name)) {
-        errors.push(`${talentWhere}.name: талант "${name}" указан повторно`);
-      } else {
-        seenTalentNames.add(name);
-      }
-      if (!isNonEmptyString(talent.priority) || !PRIORITIES.has(talent.priority)) {
-        errors.push(`${talentWhere}.priority: недопустимое значение "${String(talent.priority)}"`);
+      if (name) {
+        if (seenTalentNames.has(name)) {
+          errors.push(`${talentWhere}.name: талант "${name}" указан повторно`);
+        } else {
+          seenTalentNames.add(name);
+        }
       }
       const desc = isNonEmptyString(talent.desc) ? talent.desc : '';
-      if (!desc) errors.push(`${talentWhere}.desc: ожидалась непустая строка`);
       if (name || desc) {
         checkForeignCharacterMention(name, desc, characterId, characterNames, talentWhere, errors);
       }
     });
   }
 
-  if (!Array.isArray(gameplay.constellations)) {
-    errors.push(`${where}.constellations: ожидался массив`);
-  } else {
+  if (Array.isArray(gameplay.constellations)) {
     const seenLevels = new Set<number>();
     gameplay.constellations.forEach((constellation, index) => {
+      if (!isObject(constellation)) return;
       const constellationWhere = `${where}.constellations[${index}]`;
-      if (!isObject(constellation)) {
-        errors.push(`${constellationWhere}: ожидался объект`);
-        return;
-      }
-      const level = constellation.level;
-      if (typeof level !== 'number' || !Number.isInteger(level) || level < 1 || level > 6) {
-        errors.push(`${constellationWhere}.level: ожидалось целое число от 1 до 6`);
-      } else if (seenLevels.has(level)) {
-        errors.push(`${constellationWhere}.level: созвездие ${level} описано повторно`);
-      } else {
-        seenLevels.add(level);
+      if (typeof constellation.level === 'number' && Number.isInteger(constellation.level)) {
+        if (seenLevels.has(constellation.level)) {
+          errors.push(
+            `${constellationWhere}.level: созвездие ${constellation.level} описано повторно`,
+          );
+        } else {
+          seenLevels.add(constellation.level);
+        }
       }
       const desc = isNonEmptyString(constellation.desc) ? constellation.desc : '';
-      if (!desc) errors.push(`${constellationWhere}.desc: ожидалась непустая строка`);
-      if (typeof constellation.isKey !== 'boolean') {
-        errors.push(`${constellationWhere}.isKey: ожидался boolean`);
-      }
       if (desc) {
         checkForeignCharacterMention(
           '',
@@ -202,140 +270,91 @@ function checkGameplay(
   }
 }
 
+function stableStringify(value: unknown): string {
+  if (Array.isArray(value)) {
+    return `[${value.map(stableStringify).join(',')}]`;
+  }
+  if (isObject(value)) {
+    const entries = Object.keys(value)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`);
+    return `{${entries.join(',')}}`;
+  }
+  return JSON.stringify(value) ?? 'undefined';
+}
+
 export function validateGameData(data: RawGameData, options: ValidationOptions = {}): string[] {
   const errors: string[] = [];
+  const parseResult = GameDataSchema.safeParse(data);
+  if (!parseResult.success) {
+    errors.push(...formatSchemaErrors(parseResult.error.issues));
+  }
+
   const { characters, artifacts, weapons, teams } = data;
 
   // --- Оружие ---
   const weaponIds = new Set<string>();
   const weaponTypes = new Map<string, string>();
-  if (!isObject(weapons)) {
-    errors.push('weapons.json: ожидался объект-словарь по id оружия');
-  } else {
+  if (isObject(weapons)) {
     for (const [id, weapon] of Object.entries(weapons)) {
       weaponIds.add(id);
-      const where = `weapons.${id}`;
-      if (!isObject(weapon)) {
-        errors.push(`${where}: ожидался объект`);
-        continue;
-      }
-      if (!isNonEmptyString(weapon.name)) errors.push(`${where}.name: ожидалась непустая строка`);
-      if (!isNonEmptyString(weapon.type) || !WEAPON_TYPES.has(weapon.type)) {
-        errors.push(`${where}.type: недопустимое значение "${String(weapon.type)}"`);
-      } else {
+      if (!isObject(weapon)) continue;
+      if (isNonEmptyString(weapon.type)) {
         weaponTypes.set(id, weapon.type);
       }
-      checkImage(weapon.image, `${where}.image`, options.publicDir, errors);
-
-      const validBaseAtk =
-        typeof weapon.baseAtk === 'string' &&
-        weapon.baseAtk.trim() !== '' &&
-        Number.isFinite(Number(weapon.baseAtk));
-      if (!validBaseAtk) {
-        errors.push(`${where}.baseAtk: ожидалась числовая строка`);
-      }
-      if (!isNonEmptyString(weapon.bonusStat)) {
-        errors.push(`${where}.bonusStat: ожидалась непустая строка`);
-      } else if (/\d,\d/.test(weapon.bonusStat)) {
-        errors.push(
-          `${where}.bonusStat: десятичная дробь должна записываться через точку ("${weapon.bonusStat}")`,
-        );
-      }
-      if (!isNonEmptyString(weapon.skillEffect))
-        errors.push(`${where}.skillEffect: ожидалась непустая строка`);
+      checkImage(weapon.image, `weapons.${id}.image`, options.publicDir, errors);
     }
   }
 
   // --- Артефакты ---
   const artifactIds = new Set<string>();
-  if (!isObject(artifacts)) {
-    errors.push('artifacts.json: ожидался объект-словарь по id артефакта');
-  } else {
+  if (isObject(artifacts)) {
     for (const [id, artifact] of Object.entries(artifacts)) {
       artifactIds.add(id);
-      const where = `artifacts.${id}`;
-      if (!isObject(artifact)) {
-        errors.push(`${where}: ожидался объект`);
-        continue;
-      }
-      if (!isNonEmptyString(artifact.name)) errors.push(`${where}.name: ожидалась непустая строка`);
-
+      if (!isObject(artifact)) continue;
       if (Array.isArray(artifact.image)) {
-        if (artifact.image.length !== 2) {
-          errors.push(`${where}.image: массив должен содержать ровно 2 изображения`);
-        }
         artifact.image.forEach((image, index) =>
-          checkImage(image, `${where}.image[${index}]`, options.publicDir, errors),
+          checkImage(image, `artifacts.${id}.image[${index}]`, options.publicDir, errors),
         );
       } else {
-        checkImage(artifact.image, `${where}.image`, options.publicDir, errors);
-      }
-
-      if (!Array.isArray(artifact.bonuses) || artifact.bonuses.length === 0) {
-        errors.push(`${where}.bonuses: ожидался непустой массив бонусов`);
-      } else {
-        artifact.bonuses.forEach((bonus, index) => {
-          const bonusWhere = `${where}.bonuses[${index}]`;
-          if (!isObject(bonus)) {
-            errors.push(`${bonusWhere}: ожидался объект`);
-            return;
-          }
-          if (!isNonEmptyString(bonus.label))
-            errors.push(`${bonusWhere}.label: ожидалась непустая строка`);
-          if (!isNonEmptyString(bonus.desc))
-            errors.push(`${bonusWhere}.desc: ожидалась непустая строка`);
-        });
+        checkImage(artifact.image, `artifacts.${id}.image`, options.publicDir, errors);
       }
     }
   }
 
-  // --- Команды (общий справочник) ---
+  // --- Команды ---
   const teamIds = new Set<string>();
   const teamTitles = new Map<string, string>();
-  if (!isObject(teams)) {
-    errors.push('teams.json: ожидался объект-словарь по id команды');
-  } else {
+  if (isObject(teams)) {
     for (const [id, team] of Object.entries(teams)) {
       teamIds.add(id);
-      const where = `teams.${id}`;
-      if (!isNonEmptyString(id)) errors.push(`${where}: id команды не должен быть пустым`);
-      if (!isObject(team)) {
-        errors.push(`${where}: ожидался объект`);
-        continue;
+      if (!isNonEmptyString(id)) {
+        errors.push(`teams: id команды не должен быть пустым`);
       }
-      if (!isNonEmptyString(team.title)) {
-        errors.push(`${where}.title: ожидалась непустая строка`);
-      } else {
+      if (!isObject(team)) continue;
+      if (isNonEmptyString(team.title)) {
         const existingTeamId = teamTitles.get(team.title);
         if (existingTeamId) {
           errors.push(
-            `${where}.title: название "${team.title}" уже используется командой teams.${existingTeamId}`,
+            `teams.${id}.title: название "${team.title}" уже используется командой teams.${existingTeamId}`,
           );
         } else {
           teamTitles.set(team.title, id);
         }
       }
-      if (!Array.isArray(team.characters) || team.characters.length === 0) {
-        errors.push(`${where}.characters: ожидался непустой массив`);
-      } else {
+      if (Array.isArray(team.characters)) {
         const seenMemberNames = new Set<string>();
         team.characters.forEach((member, memberIndex) => {
-          const memberWhere = `${where}.characters[${memberIndex}]`;
-          if (!isObject(member)) {
-            errors.push(`${memberWhere}: ожидался объект`);
-            return;
-          }
-          if (!isNonEmptyString(member.name)) {
-            errors.push(`${memberWhere}.name: ожидалась непустая строка`);
-          } else if (seenMemberNames.has(member.name)) {
-            errors.push(`${memberWhere}.name: участник "${member.name}" указан повторно`);
-          } else {
-            seenMemberNames.add(member.name);
+          if (!isObject(member)) return;
+          const memberWhere = `teams.${id}.characters[${memberIndex}]`;
+          if (isNonEmptyString(member.name)) {
+            if (seenMemberNames.has(member.name)) {
+              errors.push(`${memberWhere}.name: участник "${member.name}" указан повторно`);
+            } else {
+              seenMemberNames.add(member.name);
+            }
           }
           checkImage(member.image, `${memberWhere}.image`, options.publicDir, errors);
-          if (!isNonEmptyString(member.reason)) {
-            errors.push(`${memberWhere}.reason: ожидалась непустая строка`);
-          }
         });
       }
     }
@@ -343,7 +362,6 @@ export function validateGameData(data: RawGameData, options: ValidationOptions =
 
   // --- Персонажи ---
   if (!Array.isArray(characters)) {
-    errors.push('characters.json: ожидался массив персонажей');
     return errors;
   }
 
@@ -361,37 +379,22 @@ export function validateGameData(data: RawGameData, options: ValidationOptions =
     const idPart =
       isObject(character) && isNonEmptyString(character.id) ? ` (${character.id})` : '';
     const where = `characters[${index}]${idPart}`;
-    if (!isObject(character)) {
-      errors.push(`${where}: ожидался объект`);
-      return;
-    }
+    if (!isObject(character)) return;
 
     let characterId = '';
-    if (!isNonEmptyString(character.id)) {
-      errors.push(`${where}.id: ожидалась непустая строка`);
-    } else if (characterIds.has(character.id)) {
-      errors.push(`${where}.id: дубликат id "${character.id}"`);
-    } else {
-      characterIds.add(character.id);
+    if (isNonEmptyString(character.id)) {
+      if (characterIds.has(character.id)) {
+        errors.push(`${where}.id: дубликат id "${character.id}"`);
+      } else {
+        characterIds.add(character.id);
+      }
       characterId = character.id;
-    }
-
-    if (!isNonEmptyString(character.name)) errors.push(`${where}.name: ожидалась непустая строка`);
-    if (!isNonEmptyString(character.element) || !ELEMENTS.has(character.element)) {
-      errors.push(`${where}.element: недопустимое значение "${String(character.element)}"`);
-    }
-    const characterWeaponType =
-      isNonEmptyString(character.weaponType) && WEAPON_TYPES.has(character.weaponType)
-        ? character.weaponType
-        : null;
-    if (!characterWeaponType) {
-      errors.push(`${where}.weaponType: недопустимое значение "${String(character.weaponType)}"`);
-    }
-    if (character.rarity !== 4 && character.rarity !== 5) {
-      errors.push(`${where}.rarity: ожидалось 4 или 5`);
     }
     checkImage(character.image, `${where}.image`, options.publicDir, errors);
 
+    const characterWeaponType = isNonEmptyString(character.weaponType)
+      ? character.weaponType
+      : null;
     const checkWeaponCompatibility = (weaponId: string, weaponWhere: string): void => {
       if (!characterWeaponType) return;
       const weaponType = weaponTypes.get(weaponId);
@@ -402,89 +405,92 @@ export function validateGameData(data: RawGameData, options: ValidationOptions =
       }
     };
 
-    if (!isNonEmptyString(character.bestWeaponId) || !weaponIds.has(character.bestWeaponId)) {
-      errors.push(
-        `${where}.bestWeaponId: оружие "${String(character.bestWeaponId)}" не найдено в weapons.json`,
-      );
-    } else {
-      checkWeaponCompatibility(character.bestWeaponId, `${where}.bestWeaponId`);
+    if (typeof character.bestWeaponId === 'string' && isNonEmptyString(character.bestWeaponId)) {
+      if (!weaponIds.has(character.bestWeaponId)) {
+        errors.push(
+          `${where}.bestWeaponId: оружие "${character.bestWeaponId}" не найдено в weapons.json`,
+        );
+      } else {
+        checkWeaponCompatibility(character.bestWeaponId, `${where}.bestWeaponId`);
+      }
     }
-    if (!Array.isArray(character.altWeaponIds) || character.altWeaponIds.length === 0) {
-      errors.push(`${where}.altWeaponIds: ожидался непустой массив`);
-    } else {
+
+    if (Array.isArray(character.altWeaponIds)) {
+      if (character.altWeaponIds.length === 0) {
+        errors.push(`${where}.altWeaponIds: ожидался непустой массив`);
+      }
       const seenAltWeapons = new Set<string>();
       character.altWeaponIds.forEach((weaponId, weaponIndex) => {
+        if (!isNonEmptyString(weaponId)) return;
         const weaponWhere = `${where}.altWeaponIds[${weaponIndex}]`;
-        if (!isNonEmptyString(weaponId) || !weaponIds.has(weaponId)) {
-          errors.push(`${weaponWhere}: оружие "${String(weaponId)}" не найдено в weapons.json`);
+        if (!weaponIds.has(weaponId)) {
+          errors.push(`${weaponWhere}: оружие "${weaponId}" не найдено в weapons.json`);
         } else {
           checkWeaponCompatibility(weaponId, weaponWhere);
         }
-        if (isNonEmptyString(weaponId)) {
-          if (weaponId === character.bestWeaponId) {
-            errors.push(
-              `${where}.altWeaponIds: лучшее оружие "${weaponId}" не должно повторяться в альтернативах`,
-            );
-          }
-          if (seenAltWeapons.has(weaponId)) {
-            errors.push(`${where}.altWeaponIds: дубликат "${weaponId}"`);
-          }
-          seenAltWeapons.add(weaponId);
+        if (weaponId === character.bestWeaponId) {
+          errors.push(
+            `${where}.altWeaponIds: лучшее оружие "${weaponId}" не должно повторяться в альтернативах`,
+          );
         }
+        if (seenAltWeapons.has(weaponId)) {
+          errors.push(`${where}.altWeaponIds: дубликат "${weaponId}"`);
+        }
+        seenAltWeapons.add(weaponId);
       });
     }
 
-    if (!isNonEmptyString(character.bestArtifactId) || !artifactIds.has(character.bestArtifactId)) {
+    if (isNonEmptyString(character.bestArtifactId) && !artifactIds.has(character.bestArtifactId)) {
       errors.push(
-        `${where}.bestArtifactId: артефакт "${String(character.bestArtifactId)}" не найден в artifacts.json`,
+        `${where}.bestArtifactId: артефакт "${character.bestArtifactId}" не найден в artifacts.json`,
       );
     }
-    if (character.altArtifactId !== null) {
-      if (!isNonEmptyString(character.altArtifactId) || !artifactIds.has(character.altArtifactId)) {
-        errors.push(
-          `${where}.altArtifactId: артефакт "${String(character.altArtifactId)}" не найден в artifacts.json`,
-        );
+    if (
+      character.altArtifactId !== null &&
+      isNonEmptyString(character.altArtifactId) &&
+      !artifactIds.has(character.altArtifactId)
+    ) {
+      errors.push(
+        `${where}.altArtifactId: артефакт "${character.altArtifactId}" не найден в artifacts.json`,
+      );
+    }
+
+    if (isObject(character.mainStats)) {
+      for (const slot of ['sands', 'goblet', 'circlet'] as const) {
+        checkStatName(character.mainStats[slot], `${where}.mainStats.${slot}`, errors);
       }
     }
 
-    if (!isObject(character.mainStats)) {
-      errors.push(`${where}.mainStats: ожидался объект`);
-    } else {
-      for (const slot of ['sands', 'goblet', 'circlet']) {
-        if (!isNonEmptyString(character.mainStats[slot])) {
-          errors.push(`${where}.mainStats.${slot}: ожидалась непустая строка`);
-        } else {
-          checkStatName(character.mainStats[slot], `${where}.mainStats.${slot}`, errors);
-        }
-      }
-    }
-    checkStringArray(character.subStats, `${where}.subStats`, errors, 1);
-    checkUniqueStrings(character.subStats, `${where}.subStats`, errors);
     if (Array.isArray(character.subStats)) {
+      if (character.subStats.length === 0) {
+        errors.push(`${where}.subStats: ожидалось минимум 1 элемент(ов), получено 0`);
+      }
+      checkUniqueStrings(character.subStats, `${where}.subStats`, errors);
       character.subStats.forEach((stat, statIndex) => {
-        if (isNonEmptyString(stat)) {
-          checkStatName(stat, `${where}.subStats[${statIndex}]`, errors);
-        }
+        checkStatName(stat, `${where}.subStats[${statIndex}]`, errors);
       });
     }
-    checkStringArray(character.notes, `${where}.notes`, errors, 1);
-    checkUniqueStrings(character.notes, `${where}.notes`, errors);
+
+    if (Array.isArray(character.notes)) {
+      if (character.notes.length === 0) {
+        errors.push(`${where}.notes: ожидалось минимум 1 элемент(ов), получено 0`);
+      }
+      checkUniqueStrings(character.notes, `${where}.notes`, errors);
+    }
 
     if (character.gameplay !== undefined) {
-      checkGameplay(
-        character,
-        characterId || String(index),
-        characterNames,
-        teamIds,
-        options,
-        errors,
-      );
-      const signature = JSON.stringify(character.gameplay);
-      const owner = gameplayOwners.get(signature);
-      if (owner) {
-        errors.push(`${where}.gameplay: блок полностью совпадает с gameplay персонажа "${owner}"`);
-      } else {
-        gameplayOwners.set(signature, characterId || String(index));
+      if (isObject(character.gameplay)) {
+        checkGameplay(character, characterId || String(index), characterNames, teamIds, errors);
+
+        const signature = stableStringify(character.gameplay);
+        const owner = gameplayOwners.get(signature);
+        if (owner) {
+          errors.push(
+            `${where}.gameplay: блок полностью совпадает с gameplay персонажа "${owner}"`,
+          );
+        } else {
+          gameplayOwners.set(signature, characterId || String(index));
+        }
       }
 
       if (

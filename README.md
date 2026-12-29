@@ -33,7 +33,7 @@ yarn dev
 | `yarn dev:client`             | Только Vite dev-сервер                                         |
 | `yarn dev:server`             | Только API-сервер через `tsx watch`                            |
 | `yarn typecheck`              | Проверяет `shared` + `server` (`tsc -b`) и `client`            |
-| `yarn lint`                   | ESLint для `client/**/*.{ts,tsx}`                              |
+| `yarn lint`                   | ESLint для `client`, `server` и `shared`                       |
 | `yarn format`                 | Форматирует проект Prettier                                    |
 | `yarn format:check`           | Проверяет форматирование без изменений файлов                  |
 | `yarn test`                   | Запускает Vitest в `server` и `client`                         |
@@ -41,19 +41,24 @@ yarn dev
 | `yarn build`                  | Валидация данных → сборка сервера → typecheck и сборка клиента |
 | `yarn workspace server start` | Запуск собранного сервера (`server/dist/index.js`)             |
 
-`yarn build` создаёт `server/dist` и `client/dist`. В production сервер не раздаёт статику клиента: `client/dist` публикуется отдельно (статический хостинг или reverse proxy), а `server/dist` запускается как API-процесс.
+`yarn build` создаёт `server/dist` и `client/dist`. В production сервер не раздаёт статику клиента: `client/dist` публикуется отдельно (статический хостинг или reverse proxy), а `server/dist` запускается как API-процесс. Если `client/public` (или `PUBLIC_DIR`) рядом нет, сервер стартует без проверки изображений, выводя предупреждение; строгая проверка изображений выполняется `yarn validate:data` на этапе сборки/CI.
 
 ## Переменные окружения
 
 Файл `.env` лежит в корне проекта; его читают и сервер (`process.loadEnvFile`), и Vite (`envDir` в `vite.config.js`). В браузер попадают только переменные с префиксом `VITE_`.
 
-| Переменная         | По умолчанию               | Назначение                                                                                                               |
-| ------------------ | -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `PORT`             | `5000`                     | Порт API-сервера и цель Vite dev proxy                                                                                   |
-| `CORS_ORIGIN`      | пусто                      | Разрешённые Origin для CORS через запятую. Пусто — CORS выключен; для Vite proxy и same-origin reverse proxy он не нужен |
-| `NODE_ENV`         | `development`              | `production` отключает автоматическую перезагрузку JSON-данных                                                           |
-| `VITE_API_URL`     | пусто                      | Базовый URL API для клиента (например, `https://api.example.com`). Пусто — относительные запросы `/api`                  |
-| `API_PROXY_TARGET` | `http://localhost:${PORT}` | Явный адрес API для Vite dev proxy                                                                                       |
+| Переменная              | По умолчанию               | Назначение                                                                                                                                                         |
+| ----------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `PORT`                  | `5000`                     | Порт API-сервера и цель Vite dev proxy                                                                                                                             |
+| `CORS_ORIGIN`           | пусто                      | Разрешённые Origin для CORS через запятую. Пусто — CORS выключен; для Vite proxy и same-origin reverse proxy он не нужен                                           |
+| `DATA_DIR`              | `server/data`              | Каталог с JSON-данными (абсолютный путь или относительный от cwd процесса сервера; при запуске через `yarn workspace` cwd — `server/`)                             |
+| `PUBLIC_DIR`            | `client/public`            | Каталог статики клиента с изображениями (абсолютный путь или относительный от cwd; при запуске через `yarn workspace` cwd — `server/`, пример: `../client/public`) |
+| `CHECK_IMAGES_ON_START` | `true`                     | Проверять наличие изображений при старте API; если `PUBLIC_DIR` отсутствует, проверка пропускается с предупреждением                                               |
+| `NODE_ENV`              | `development`              | `production` отключает автоматическую перезагрузку JSON-данных                                                                                                     |
+| `VITE_API_URL`          | пусто                      | Базовый URL API для клиента (например, `https://api.example.com`). Пусто — относительные запросы `/api`                                                            |
+| `API_PROXY_TARGET`      | `http://localhost:${PORT}` | Явный адрес API для Vite dev proxy                                                                                                                                 |
+
+Относительные пути в `DATA_DIR` и `PUBLIC_DIR` считаются от текущей рабочей директории процесса (`process.cwd()`): при запуске через `yarn dev:server`, `yarn workspace server start` или `yarn validate:data` это каталог `server/`, поэтому в `.env.example` указаны `DATA_DIR=./data` и `PUBLIC_DIR=../client/public`. При прямом запуске `node server/dist/index.js` из корня проекта пути считаются от корня. Значения по умолчанию вычисляются от расположения файлов сервера и от cwd не зависят.
 
 Если клиент и API находятся на разных Origin, укажите `CORS_ORIGIN` на сервере и `VITE_API_URL` при сборке клиента.
 
@@ -85,16 +90,17 @@ client/
     test/                   — setup и фикстуры компонентных тестов
 server/
   data/                     — JSON-данные
-  tests/                    — тесты валидатора и API (Vitest)
+  tests/                    — тесты схем, валидатора, dataService, конфига и API (Vitest)
   src/
-    config.ts               — env-конфиг (PORT, CORS_ORIGIN, NODE_ENV)
+    config.ts               — env-конфиг (PORT, CORS_ORIGIN, DATA_DIR, PUBLIC_DIR, CHECK_IMAGES_ON_START, NODE_ENV)
     app.ts                  — сборка Express-приложения и middleware
     index.ts                — запуск HTTP-сервера, graceful shutdown, dev watcher
+    schemas/                — zod-схемы данных (character, weapon, artifact, team, gameData)
     controllers/            — тонкие обработчики API
     routes/                 — маршруты /api
     services/
-      dataService.ts        — загрузка, валидация, сборка API-модели, reload
-      dataValidation.ts     — валидатор данных (используется сервером и скриптом)
+      dataService.ts        — eager-загрузка, валидация, сборка API-модели, reload по mtime
+      dataValidation.ts     — zod + семантический валидатор (используется сервером и скриптом)
       dataWatcher.ts        — перечитывание JSON в dev-режиме
     scripts/validateData.ts — CLI-валидатор
 shared/
@@ -103,8 +109,9 @@ shared/
 
 ### Обработка ошибок и данные
 
-- При импорте `dataService` JSON читаются и валидируются один раз; при ошибке сервер завершается с понятным списком проблем (fail fast).
-- В dev-режиме (`NODE_ENV !== 'production'`) `dataWatcher` следит за `server/data/*.json` и перечитывает данные после правок. Если новые данные невалидны, сервер логирует ошибку и продолжает работать со старыми данными.
+- При импорте `dataService` JSON читаются и валидируются один раз через zod-схемы и семантические проверки; при ошибке сервер завершается с понятным списком проблем (fail fast).
+- Изображения при старте API проверяются, только если `CHECK_IMAGES_ON_START` включён (по умолчанию) и каталог `PUBLIC_DIR` существует; если каталога нет, проверка пропускается с предупреждением — API можно запускать в production без `client/public`. Строгая проверка изображений всегда выполняется в `yarn validate:data` по `PUBLIC_DIR` (по умолчанию `client/public`).
+- В dev-режиме (`NODE_ENV !== 'production'`) `dataService` проверяет mtime файлов при чтении, а `dataWatcher` дополнительно следит за `DATA_DIR/*.json` и инициирует перечитывание после правок. Если новые данные невалидны, сервер логирует ошибку и продолжает работать со старыми данными; повторяющаяся ошибка чтения mtime не спамит в лог на каждый запрос.
 - Ошибки маршрутов обрабатываются централизованным error-middleware: логируются в консоль, клиенту возвращается JSON `{ "message": "..." }`.
 - Неизвестные `/api/*` маршруты и остальные несуществующие пути возвращают JSON 404.
 
@@ -131,14 +138,14 @@ shared/
 
 Правила, которые проверяет `yarn validate:data`:
 
-- структура и типы всех полей, допустимые стихии/типы оружия/приоритеты/уровни созвездий;
+- структура и типы всех полей через zod-схемы (`server/src/schemas`), допустимые стихии/типы оружия/приоритеты/уровни созвездий;
 - уникальность id персонажей и существование всех ссылок на оружие, артефакты и команды;
 - совместимость типа оружия с типом персонажа;
-- наличие файлов изображений по путям `/images/...`;
+- наличие файлов изображений по путям `/images/...` в `PUBLIC_DIR` (проверяется всегда, независимо от `CHECK_IMAGES_ON_START`);
 - отсутствие дубликатов блоков `gameplay` и упоминаний других персонажей в талантах/созвездиях;
 - отсутствие строки «Приоритет талантов» в `notes`, если у персонажа есть структурированный `gameplay.talents` (единый источник истины);
 - уникальность значений `subStats` и `notes`, названий талантов, названий команд и имён участников (они используются как ключи списков в UI);
-- единый формат статов: названия без `%` (`Процент от HP`, а не `HP%`) и десятичная точка в `bonusStat` (`22.1%`, а не `22,1%`).
+- единый формат статов: названия без `%` (`Процент от HP`, а не `HP%`), канонический список атомарных статов (составные строки разбираются по `/`, уточнения в скобках игнорируются) и десятичная точка в `bonusStat` (`22.1%`, а не `22,1%`).
 
 Соглашения по данным и ассетам:
 
@@ -155,7 +162,7 @@ shared/
 ## Тесты и CI
 
 - `yarn test` запускает Vitest в двух workspace:
-  - `server/tests/` — юнит-тесты валидатора данных и интеграционные тесты API через `createApp()` (сервер слушает случайный порт localhost);
+  - `server/tests/` — тесты zod-схем и семантического валидатора, `dataService` (eager-загрузка, mtime, ошибки), `config` и интеграционные тесты API через `createApp()` (сервер слушает случайный порт localhost);
   - `client/src/**/*.test.ts(x)` — поиск и фильтры в `App`, состояния компонентов карточек, доступность тултипа, целостность конфигурации иконок.
 - GitHub Actions (`.github/workflows/ci.yml`, Node 22) выполняет `yarn install --frozen-lockfile`, `yarn validate:data`, `yarn typecheck`, `yarn lint`, `yarn format:check`, `yarn test` и `yarn build`.
 - Форматирование — Prettier (`.prettierrc.json`, `.prettierignore`); отступы и окончания строк описаны также в `.editorconfig`. Папки `server/data`, `client/public` и `CODE_REVIEW.md` исключены из Prettier, JSON-данные сохраняют CRLF и не имеют завершающего перевода строки.
@@ -164,3 +171,4 @@ shared/
 
 - `shared` — type-only пакет: `tsc -b` эмитит только `.d.ts` в `shared/dist`, клиент резолвит `@shared/types` напрямую в `shared/types.ts` через `paths`/Vite alias.
 - `typescript-eslint` 8 не поддерживает API TypeScript 7, поэтому подключены side-by-side: `@typescript/native` (алиас `typescript` → TS 7, команда `tsc`) и `@typescript/typescript6` (алиас `typescript` для API линтера). Оба пакета объявлены и в корне, и в workspace-пакетах (`client`, `server`), чтобы typecheck и lint работали и при отдельной установке workspace.
+- `zod` подключён только в `server` (`server/src/schemas`); `shared` остаётся type-only. ESLint для `server` и `shared` настроен в корневом `eslint.config.mjs` (переносимый flat config без Express-специфичных правил), у `client` — свой `client/eslint.config.js`.

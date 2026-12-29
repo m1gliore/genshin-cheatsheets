@@ -1,14 +1,16 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { validateGameData } from '../services/dataValidation';
+import { config } from '../config';
+import { parseGameData, validateGameData } from '../services/dataValidation';
 
-const dataDir = path.join(__dirname, '../../data');
-const publicDir = path.join(__dirname, '../../../client/public');
+const dataDir = config.dataDir;
+const publicDir = config.publicDir;
 
 function readJson(filename: string): unknown {
   const filePath = path.join(dataDir, filename);
   try {
-    return JSON.parse(fs.readFileSync(filePath, 'utf-8')) as unknown;
+    const parsed: unknown = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+    return parsed;
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     console.error(`Не удалось прочитать или разобрать ${filePath}: ${reason}`);
@@ -16,12 +18,28 @@ function readJson(filename: string): unknown {
   }
 }
 
-const characters = readJson('characters.json');
-const artifacts = readJson('artifacts.json');
-const weapons = readJson('weapons.json');
-const teams = readJson('teams.json');
+const raw = {
+  characters: readJson('characters.json'),
+  artifacts: readJson('artifacts.json'),
+  weapons: readJson('weapons.json'),
+  teams: readJson('teams.json'),
+};
 
-const errors = validateGameData({ characters, artifacts, weapons, teams }, { publicDir });
+function checkPublicDir(): string | null {
+  if (!fs.existsSync(publicDir)) {
+    return `каталог изображений PUBLIC_DIR не найден: ${publicDir}`;
+  }
+  if (!fs.statSync(publicDir).isDirectory()) {
+    return `PUBLIC_DIR не является каталогом: ${publicDir}`;
+  }
+  return null;
+}
+
+const errors = validateGameData(raw, { publicDir });
+const publicDirError = checkPublicDir();
+if (publicDirError) {
+  errors.unshift(publicDirError);
+}
 
 if (errors.length > 0) {
   console.error(`Валидация данных не пройдена (${errors.length} ошибок):`);
@@ -31,18 +49,9 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-const characterCount = Array.isArray(characters) ? characters.length : 0;
-const weaponCount = weapons && typeof weapons === 'object' ? Object.keys(weapons).length : 0;
-const artifactCount =
-  artifacts && typeof artifacts === 'object' ? Object.keys(artifacts).length : 0;
-const teamCount = teams && typeof teams === 'object' ? Object.keys(teams).length : 0;
-const gameplayCount = Array.isArray(characters)
-  ? characters.filter(
-      (character) => typeof character === 'object' && character !== null && 'gameplay' in character,
-    ).length
-  : 0;
-
+const data = parseGameData(raw);
 console.log(
-  `Данные валидны: персонажей — ${characterCount}, оружия — ${weaponCount}, ` +
-    `артефактов — ${artifactCount}, команд — ${teamCount}, блоков gameplay — ${gameplayCount}.`,
+  `Данные валидны: персонажей — ${data.characters.length}, оружия — ${Object.keys(data.weapons).length}, ` +
+    `артефактов — ${Object.keys(data.artifacts).length}, команд — ${Object.keys(data.teams).length}, ` +
+    `блоков gameplay — ${data.characters.filter((character) => character.gameplay !== undefined).length}.`,
 );

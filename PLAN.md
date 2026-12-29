@@ -18,29 +18,31 @@
 
 ## Батч 2 — сервер (framework-agnostic)
 
-- [ ] dataService.ts: eager + zod + перечитывание по mtime
-- [ ] config.ts: PORT, CORS_ORIGIN, DATA_DIR
-- [ ] schemas/character.ts, schemas/weapon.ts, schemas/artifact.ts
-- [ ] semantic checks: ссылки, файлы, дубли, чужие имена
-- [ ] validate:data скрипт + тесты
+- [x] dataService.ts: eager + zod + перечитывание по mtime
+- [x] config.ts: PORT, CORS_ORIGIN, DATA_DIR, PUBLIC_DIR, CHECK_IMAGES_ON_START
+- [x] schemas/character.ts, schemas/weapon.ts, schemas/artifact.ts
+- [x] semantic checks: ссылки, файлы, дубли, чужие имена
+- [x] validate:data скрипт + тесты
 
 ## Батч 3 — сборка/зависимости/конфиг
 
-- [ ] client/package.json: убрать autoprefixer/postcss, typescript явно, build = tsc -b && vite build
-- [ ] корневые скрипты: build, typecheck, lint, test, validate:data
-- [ ] .env.example, README
-- [ ] CI: typecheck, lint, test, build, validate:data
+- [x] client/package.json: убрать autoprefixer/postcss, typescript явно, build = tsc --noEmit && vite build
+- [x] корневые скрипты: build, typecheck, lint, test, validate:data
+- [x] .env.example, README
+- [x] CI: typecheck, lint, test, build, validate:data
 
 ## Батч 4 — данные/API
 
-- [ ] Weapon.id/Artifact.id, baseAtk: string, image: [string, string], Weapon.type
-- [ ] teams.json + ссылки, убрать копипаст gameplay
-- [ ] терминология статов, silver_light, пометка sacrificer's_staff
-- [ ] судьба /api/characters/:id
+- [x] Weapon.id/Artifact.id, baseAtk: string, image: [string, string], Weapon.type
+- [x] teams.json + ссылки, убрать копипаст gameplay
+- [x] терминология статов, silver_light, пометка sacrificer's_staff
+- [x] судьба /api/characters/:id
 
 ## Батч 5 — архитектура клиента
 
-- [ ] useGameData, Sidebar/Filters, CharacterList, useCharacterSelection
-- [ ] упростить анимацию (activeCharId + key + CSS)
-- [ ] error boundary
-- [ ] деплинк ?char=, a11y, тесты
+- [x] useGameData
+- [ ] Sidebar/Filters, CharacterList, useCharacterSelection
+- [x] упростить анимацию (activeCharId + key + CSS)
+- [x] error boundary
+- [x] a11y, тесты
+- [ ] деплинк ?char=

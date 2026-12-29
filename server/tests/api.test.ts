@@ -2,7 +2,16 @@ import { once } from 'node:events';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { ArtifactsDict, WeaponsDict } from '@shared/types';
 import { createApp } from '../src/app';
+
+interface CharacterResponse {
+  name: string;
+  gameplay: {
+    teamIds?: unknown;
+    teams: Array<{ title: string }>;
+  };
+}
 
 let server: Server;
 let baseUrl: string;
@@ -37,10 +46,10 @@ describe('API', () => {
     const response = await fetch(`${baseUrl}/api/characters/vodyanitsa`);
     expect(response.status).toBe(200);
 
-    const character = (await response.json()) as Record<string, any>;
+    const character = (await response.json()) as CharacterResponse;
     expect(character.name).toBe('Водяница');
     expect(character.gameplay.teamIds).toBeUndefined();
-    expect(character.gameplay.teams.map((team: { title: string }) => team.title)).toEqual([
+    expect(character.gameplay.teams.map((team) => team.title)).toEqual([
       'Заморозка',
       'Звёздное рассеивание',
     ]);
@@ -64,12 +73,12 @@ describe('API', () => {
   it('GET /api/weapons и /api/artifacts отдают справочники', async () => {
     const weaponsResponse = await fetch(`${baseUrl}/api/weapons`);
     expect(weaponsResponse.status).toBe(200);
-    const weapons = (await weaponsResponse.json()) as Record<string, any>;
+    const weapons = (await weaponsResponse.json()) as WeaponsDict;
     expect(weapons.silver_light).toMatchObject({ type: 'Sword', baseAtk: '510' });
 
     const artifactsResponse = await fetch(`${baseUrl}/api/artifacts`);
     expect(artifactsResponse.status).toBe(200);
-    const artifacts = (await artifactsResponse.json()) as Record<string, any>;
+    const artifacts = (await artifactsResponse.json()) as ArtifactsDict;
     expect(artifacts['2_atk_pieces'].image).toHaveLength(2);
   });
 });
