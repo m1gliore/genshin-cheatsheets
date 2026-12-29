@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { fetchArtifacts, fetchCharacter, fetchCharacters, fetchWeapons } from './api';
@@ -23,6 +23,7 @@ const mockedFetchCharacter = vi.mocked(fetchCharacter);
 
 beforeEach(() => {
   vi.clearAllMocks();
+  window.history.replaceState(null, '', '/');
   mockedFetchCharacters.mockResolvedValue(testCharacters);
   mockedFetchArtifacts.mockResolvedValue(testArtifacts);
   mockedFetchWeapons.mockResolvedValue(testWeapons);
@@ -153,5 +154,53 @@ describe('App', () => {
     expect(mockedFetchCharacters).toHaveBeenCalledTimes(1);
     expect(mockedFetchArtifacts).toHaveBeenCalledTimes(1);
     expect(mockedFetchWeapons).toHaveBeenCalledTimes(2);
+  });
+
+  it('открывает карточку из ?char= при загрузке и обновляет URL при выборе', async () => {
+    window.history.replaceState(null, '', '/?char=vodyanitsa');
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'Водяница' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Водяница' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    expect(mockedFetchCharacter).toHaveBeenCalledWith('vodyanitsa', expect.anything());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Алёша' }));
+
+    expect(await screen.findByRole('heading', { name: 'Алёша' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Алёша' })).toHaveAttribute('aria-current', 'true');
+    expect(window.location.search).toBe('?char=alyosha');
+  });
+
+  it('игнорирует невалидный ?char= при загрузке и очищает URL', async () => {
+    window.history.replaceState(null, '', '/?char=missing');
+    render(<App />);
+
+    expect(await screen.findByLabelText('Поиск персонажа')).toBeInTheDocument();
+    expect(screen.getByText('Выберите персонажа для просмотра сборки')).toBeInTheDocument();
+    expect(window.location.search).toBe('');
+    expect(mockedFetchCharacter).not.toHaveBeenCalled();
+  });
+
+  it('реагирует на popstate: открывает персонажа из URL и сбрасывает выбор', async () => {
+    render(<App />);
+    await screen.findByLabelText('Поиск персонажа');
+
+    act(() => {
+      window.history.replaceState(null, '', '/?char=alyosha');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+
+    expect(await screen.findByRole('heading', { name: 'Алёша' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Алёша' })).toHaveAttribute('aria-current', 'true');
+
+    act(() => {
+      window.history.replaceState(null, '', '/');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+
+    expect(await screen.findByText('Выберите персонажа для просмотра сборки')).toBeInTheDocument();
   });
 });

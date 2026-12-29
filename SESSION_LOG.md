@@ -1,5 +1,11 @@
 # Session log
 
+## 2026-12-29 — батч 5: декомпозиция App и деплинк ?char=
+
+- **Сделано:** `App.tsx` разгружен: `Sidebar` (`Filters`, `CharacterList`), `useCharacterSelection`, UI-компоненты `Spinner`/`RetryButton`/`ResourceErrorBanner`; деплинк `?char=<id>` без роутера (`URLSearchParams`, `history.replaceState`, `popstate`, сброс невалидного id и очистка параметра), ремаунт карточки по `key` и CSS-анимация сохранены; добавлены тесты хука и интеграционные тесты App.
+- **Осталось:** нет незакрытых пунктов PLAN.md.
+- **Проверки:** typecheck, lint, test (server 29, client 42), build, validate:data, format:check — зелёные.
+
 ## 2026-12-29 — батч 2: zod-схемы, DATA_DIR, ESLint
 
 - **Сделано:** zod-схемы в `server/src/schemas` и семантический валидатор (ссылки, изображения, дубли, чужие имена, F1-статы); `DATA_DIR`, `PUBLIC_DIR`/`CHECK_IMAGES_ON_START` (безопасный старт API без `client/public`, строгая проверка в `validate:data`), eager/mtime-перечитывание в `dataService` с дедупликацией ошибок `statSync`; ESLint для server/shared и правки `tsconfigRootDir` для VS Code/`npx eslint .`; новые тесты (`config`, `dataService`, валидатор, API) и документация (README, `.env.example`, PLAN).

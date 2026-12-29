@@ -41,8 +41,8 @@
 ## Батч 5 — архитектура клиента
 
 - [x] useGameData
-- [ ] Sidebar/Filters, CharacterList, useCharacterSelection
+- [x] Sidebar/Filters, CharacterList, useCharacterSelection
 - [x] упростить анимацию (activeCharId + key + CSS)
 - [x] error boundary
 - [x] a11y, тесты
-- [ ] деплинк ?char=
+- [x] деплинк ?char=
