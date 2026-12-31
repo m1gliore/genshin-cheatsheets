@@ -65,12 +65,12 @@
 
 ## Батч 8 — mobile drawer + pushState-история выбора
 
-- [ ] Выбрать и зафиксировать UX-вариант для узких экранов (desktop-only / drawer / stacked)
-- [ ] Сайдбар: адаптивное поведение вместо жёстких 320px на узком viewport
-- [ ] История выбора: `pushState` + корректные back/forward (`popstate`) вместо одного `replaceState`
-- [ ] Тесты хука выбора и интеграционные тесты App
-- [ ] Проверки + `/browser-check` (узкий viewport, `?char=`, back/forward)
-- [ ] Обновить PLAN.md и SESSION_LOG.md
+- [x] Mobile drawer на < 768px: кнопка с `aria-expanded`/`aria-controls`, закрытие по Escape/выбору/крестику/backdrop, возврат фокуса, блокировка прокрутки фона, `h-dvh`; desktop без изменений
+- [x] Сайдбар: адаптивное поведение вместо жёстких 320px на узком viewport
+- [x] История выбора: `pushState` + корректные back/forward (`popstate`) вместо одного `replaceState`
+- [x] Тесты хука выбора и интеграционные тесты App
+- [x] Проверки + `/browser-check` (узкий viewport, `?char=`, back/forward)
+- [x] Обновить PLAN.md и SESSION_LOG.md
 
 ## Батч 9 — Playwright E2E smoke
 

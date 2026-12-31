@@ -1,5 +1,11 @@
 # Session log
 
+## 2026-12-31 — батч 8: mobile drawer + pushState-история
+
+- **Сделано:** `useCharacterSelection` — `pushState` при выборе и сбросе, `replaceState` только для очистки невалидного `?char=`, сохранение прочих query/hash, повторный выбор того же id не создаёт запись; drawer-сайдбар на < 768px (кнопка с `aria-label`/`aria-expanded`/`aria-controls`, закрытие по Escape/выбору/крестику/backdrop, возврат фокуса на кнопку, блокировка прокрутки `body`, `h-dvh`), desktop без изменений; обновлены тесты хука и App, `ui-smoke.md` (pushState-семантика).
+- **Осталось:** батчи 9–10; контентная итерация и БД вне текущего плана. В UI нет отдельной кнопки сброса выбора — `clearSelection` покрыт юнит-тестом; focus trap в drawer не входил в план.
+- **Проверки:** typecheck, lint, test (server 29, client 45), build, validate:data, format:check — зелёные; browser-check 390×844, 768×900, 1280×800, 1536×960 — PASS (скриншоты в `%TEMP%\opencode\smoke-*.png`; в консоли только Vite HMR warning при Back/Forward Cache и React DevTools info); reviewer — APPROVE.
+
 ## 2026-12-31 — батч 7: typecheck server/tests + type-only imports
 
 - **Сделано:** `server/package.json` — скрипт `typecheck:tests`; корневой `yarn typecheck` дополнен `yarn workspace server typecheck:tests` (негативная проверка подтвердила поимку ошибки в `server/tests`, откат чистый, эмита/tsbuildinfo вне ignored нет); в `client/eslint.config.js` включено `@typescript-eslint/consistent-type-imports` (`type-imports`, `separate-type-imports`); 7 клиентских файлов переведены на `import type`; обновлены `AGENTS.md`, `README.md`, `REFACTOR_DECISIONS.md`.
