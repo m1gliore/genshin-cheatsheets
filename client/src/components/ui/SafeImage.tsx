@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LucideIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 
 // Добавили строгие типы для пропсов иконки
 interface IconProps extends React.SVGProps<SVGSVGElement> {

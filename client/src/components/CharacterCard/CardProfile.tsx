@@ -6,7 +6,7 @@ import {
   UNKNOWN_ELEMENT,
   UNKNOWN_WEAPON_TYPE,
 } from '../../config/constants';
-import { Character } from '@shared/types';
+import type { Character } from '@shared/types';
 import { memo } from 'react';
 
 interface CardProfileProps {

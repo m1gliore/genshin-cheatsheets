@@ -54,14 +54,14 @@
 
 ## Батч 7 — typecheck server/tests + type-only imports
 
-- [ ] server/package.json: скрипт `typecheck:tests` (`tsc --noEmit -p tests/tsconfig.json`)
-- [ ] package.json: корневой `typecheck` дополнить `yarn workspace server typecheck:tests`
-- [ ] client/eslint.config.js: правило `@typescript-eslint/consistent-type-imports` (`error`, `type-imports`, `separate-type-imports`)
-- [ ] client/src/config/constants.ts, ui/SafeImage.tsx, CharacterCard.tsx, CardWeapons.tsx, CardProfile.tsx, CardGameplay.tsx, CardArtifacts.tsx: value-импорты типов → `import type`
-- [ ] AGENTS.md, README.md: актуализировать описание `yarn typecheck` и `yarn lint`
-- [ ] REFACTOR_DECISIONS.md: запись «инженерный baseline (батч 7)»
-- [ ] Проверки: `yarn typecheck`, `yarn lint`, `yarn test`, `yarn build`, `yarn validate:data`, `yarn format:check`
-- [ ] PLAN.md и SESSION_LOG.md: отметить батч 7 после зелёных проверок
+- [x] server/package.json: скрипт `typecheck:tests` (`tsc --noEmit -p tests/tsconfig.json`)
+- [x] package.json: корневой `typecheck` дополнить `yarn workspace server typecheck:tests`
+- [x] client/eslint.config.js: правило `@typescript-eslint/consistent-type-imports` (`error`, `type-imports`, `separate-type-imports`)
+- [x] client/src/config/constants.ts, ui/SafeImage.tsx, CharacterCard.tsx, CardWeapons.tsx, CardProfile.tsx, CardGameplay.tsx, CardArtifacts.tsx: value-импорты типов → `import type`
+- [x] AGENTS.md, README.md: актуализировать описание `yarn typecheck` и `yarn lint`
+- [x] REFACTOR_DECISIONS.md: запись «инженерный baseline (батч 7)»
+- [ ] Проверки: `yarn typecheck`, `yarn lint`, `yarn test`, `yarn build`, `yarn validate:data` — зелёные; `yarn format:check` падает на pre-existing `.opencode/agents/helper.md` (вне списка файлов батча)
+- [x] PLAN.md и SESSION_LOG.md: отметить батч 7 после проверок
 
 ## Батч 8 — mobile drawer + pushState-история выбора
 

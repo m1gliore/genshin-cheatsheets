@@ -1,5 +1,11 @@
 # Session log
 
+## 2026-12-31 — батч 7: typecheck server/tests + type-only imports
+
+- **Сделано:** `server/package.json` — скрипт `typecheck:tests`; корневой `yarn typecheck` дополнен `yarn workspace server typecheck:tests` (негативная проверка подтвердила поимку ошибки в `server/tests`, откат чистый, эмита/tsbuildinfo вне ignored нет); в `client/eslint.config.js` включено `@typescript-eslint/consistent-type-imports` (`type-imports`, `separate-type-imports`); 7 клиентских файлов переведены на `import type`; обновлены `AGENTS.md`, `README.md`, `REFACTOR_DECISIONS.md`.
+- **Осталось:** батчи 8–10; устранить pre-existing формат `format:check` в `.opencode/agents/helper.md` (вне списка файлов батча).
+- **Проверки:** typecheck, lint, test (server 29, client 42), build, validate:data — зелёные; format:check — изменённые файлы чистые, глобально падает на `.opencode/agents/helper.md` (pre-existing на `main`, не трогался).
+
 ## 2026-12-31 — батч 6: регистрация решений (docs-only)
 
 - **Сделано:** в `REFACTOR_DECISIONS.md` зафиксированы решения по поиску (алиас «меч» отклонён, B1 без изменений), контенту (ролевые варианты и E1 сохраняются, D1 без изменений) и будущему этапу БД; `ui-smoke.md` обновлён на «одноручное»; в `PLAN.md` добавлены батч 6 и план батчей 7–10.

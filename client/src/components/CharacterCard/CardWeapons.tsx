@@ -7,7 +7,7 @@ import {
   WEAPON_TYPES_CONFIG,
   UNKNOWN_WEAPON_TYPE,
 } from '../../config/constants';
-import { Character, WeaponsDict, Weapon } from '@shared/types';
+import type { Character, WeaponsDict, Weapon } from '@shared/types';
 import { memo } from 'react';
 
 interface CardWeaponsProps {

@@ -2,7 +2,7 @@ import { Fragment, memo } from 'react';
 import { Sparkles, Gamepad2, ChevronRight } from 'lucide-react';
 import SafeImage from '../ui/SafeImage';
 import Tooltip from '../ui/Tooltip';
-import { Character, PriorityLevel } from '@shared/types';
+import type { Character, PriorityLevel } from '@shared/types';
 
 interface CardGameplayProps {
   data: Character;

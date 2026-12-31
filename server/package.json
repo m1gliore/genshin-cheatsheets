@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc -b",
+    "typecheck:tests": "tsc --noEmit -p tests/tsconfig.json",
     "start": "node dist/index.js",
     "lint": "eslint src tests ../shared",
     "test": "vitest run",

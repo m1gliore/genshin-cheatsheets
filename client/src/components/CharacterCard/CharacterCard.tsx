@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Character, ArtifactsDict, WeaponsDict } from '@shared/types';
+import type { Character, ArtifactsDict, WeaponsDict } from '@shared/types';
 import CardProfile from './CardProfile';
 import CardWeapons from './CardWeapons';
 import CardArtifacts from './CardArtifacts';

@@ -1,7 +1,7 @@
 import { Shield, Clock, Award, Crown, Plus } from 'lucide-react';
 import SafeImage from '../ui/SafeImage';
 import Tooltip from '../ui/Tooltip';
-import { Character, ArtifactsDict, Artifact } from '@shared/types';
+import type { Character, ArtifactsDict, Artifact } from '@shared/types';
 import { memo } from 'react';
 
 interface CardArtifactsProps {
