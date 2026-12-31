@@ -1,5 +1,7 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "default_agent": "build",
   "instructions": [
     "AGENTS.md",
     "REFACTOR_DECISIONS.md",
@@ -9,15 +11,38 @@
   ],
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
-    { "action": "shell", "resource": "git status *", "effect": "allow" },
-    { "action": "shell", "resource": "git diff *", "effect": "allow" },
-    { "action": "shell", "resource": "git log *", "effect": "allow" },
-    { "action": "shell", "resource": "git push *", "effect": "deny" },
+    { "action": "shell", "resource": "git status*", "effect": "allow" },
+    { "action": "shell", "resource": "git diff*", "effect": "allow" },
+    { "action": "shell", "resource": "git log*", "effect": "allow" },
+    { "action": "shell", "resource": "git push*", "effect": "deny" },
     { "action": "shell", "resource": "git reset --hard*", "effect": "deny" },
     { "action": "shell", "resource": "git clean*", "effect": "deny" },
     { "action": "shell", "resource": "rm -rf*", "effect": "deny" },
     { "action": "read", "resource": "*", "effect": "allow" }
   ],
+  "agents": {
+    "build": {
+      "model": "opencode-go/deepseek-v4.1-flash#high"
+    },
+    "plan": {
+      "model": "opencode-go/glm-5.3#high"
+    },
+    "general": {
+      "model": "opencode-go/deepseek-v4.1-flash#high"
+    },
+    "explore": {
+      "model": "opencode-go/deepseek-v4.1-flash#low"
+    },
+    "title": {
+      "model": "opencode-go/hy4-flash#none"
+    },
+    "summary": {
+      "model": "opencode-go/hy4-flash#none"
+    },
+    "compaction": {
+      "model": "opencode-go/deepseek-v4.1-flash#low"
+    }
+  },
   "compaction": {
     "auto": true,
     "buffer": "20%"

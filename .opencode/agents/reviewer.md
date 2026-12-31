@@ -1,21 +1,19 @@
 ---
 description: 'Проверяет изменения на корректность, регрессии и соответствие решениям'
 mode: subagent
-tools:
-  write: false
-  edit: false
+model: opencode-go/glm-5.3#high
 permissions:
   - action: edit
     resource: '*'
     effect: deny
   - action: shell
-    resource: 'git diff *'
+    resource: 'git diff*'
     effect: allow
   - action: shell
-    resource: 'git status *'
+    resource: 'git status*'
     effect: allow
   - action: shell
-    resource: 'git log *'
+    resource: 'git log*'
     effect: allow
 ---
 

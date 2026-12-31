@@ -1,9 +1,14 @@
 ---
 description: 'Проверяет целостность server/data/*.json без правок кода'
 mode: subagent
-tools:
-  write: false
-  edit: false
+model: opencode-go/glm-5.3-flash#low
+permissions:
+  - action: edit
+    resource: '*'
+    effect: deny
+  - action: shell
+    resource: 'yarn validate:data*'
+    effect: allow
 ---
 
 Ты — валидатор данных. Проверяй:

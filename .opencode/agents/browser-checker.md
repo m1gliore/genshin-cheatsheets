@@ -1,10 +1,11 @@
 ---
 description: 'Визуальная проверка локального приложения через OpenCode Browse (только localhost/127.0.0.1): общий UI-чек-лист + прикладной сценарий из .opencode/checklists/ui-smoke.md'
 mode: subagent
-tools:
-  write: false
-  edit: false
-  shell: true
+model: opencode-go/gpt-6-luna#medium
+permissions:
+  - action: edit
+    resource: '*'
+    effect: deny
 ---
 
 Ты — browser-checker. Проверяешь локальное приложение через OpenCode Browse.

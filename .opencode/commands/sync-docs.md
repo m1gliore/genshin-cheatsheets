@@ -1,5 +1,6 @@
 ---
 description: 'Синхронизирует PLAN.md и SESSION_LOG.md с текущим состоянием кода'
+model: opencode-go/glm-5.3-flash#low
 ---
 
 Прочитай `git diff --stat` и `git status --short`.

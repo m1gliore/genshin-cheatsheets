@@ -1,10 +1,14 @@
 ---
 description: 'Помощник по конфигам и инструментам (ESLint, tsconfig, Vite, vitest, Tailwind, package.json scripts, .vscode): диагностирует, чинит и объясняет причину'
 mode: subagent
-tools:
-  write: true
-  edit: true
-  shell: true
+model: opencode-go/claude-haiku-5-5#high
+permissions:
+  - action: edit
+    resource: '*/src/**'
+    effect: deny
+  - action: edit
+    resource: 'src/**'
+    effect: deny
 ---
 
 Ты — помощник по конфигам и инструментам в монорепозитории.
