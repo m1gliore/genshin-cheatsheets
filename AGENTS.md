@@ -66,6 +66,31 @@
 - Добавь короткую запись в `SESSION_LOG.md` (1–2 строки: что сделано, что осталось).
 - `CODE_REVIEW.md` не редактируй — это исходный аудит.
 
+## Handoff для планировщика
+
+- ТЗ архитектора: `architect` сохраняет его для `plan` в `.opencode/artifacts/handoff/architect-tz-<дата>.txt` (для конкретного батча допустимо `.opencode/artifacts/handoff/architect-tz-batch-<N>.txt`).
+- Пользователь передаёт `plan` путь к этому файлу, а не копипастит текст.
+- `plan` читает файл ТЗ первым делом и строит план батчей по нему.
+- Если файла нет или в ТЗ есть неясности — `plan` задаёт вопрос человеку, не выдумывает.
+- После каждого батча build сохраняет отчёт в `.opencode/artifacts/handoff/batch-<N>-for-planner.txt` (папка `.opencode/artifacts/` в `.gitignore`).
+- Обязательные разделы отчёта:
+  1. батч, ветка, статус коммита (закоммичены изменения или нет), commit message;
+  2. изменённые файлы и `git diff --stat`;
+  3. результаты проверок `typecheck`, `lint`, `test`, `build`, `validate:data`, `format:check` (с фактическими числами и оговорками);
+  4. отклонения от плана и открытые вопросы;
+  5. «Что делать с этим батчем»: конкретные следующие шаги и диспетчеризация — что запускать (`reviewer` или `/audit` по `git diff` до коммита; `/sync-docs`, если `PLAN.md`/`SESSION_LOG.md` ещё не обновлены; `data-validator` только если менялись `server/data/*.json`; `browser-checker` только если менялся UI; `config-helper` если менялись конфиги), что НЕ нужно и почему, и что делает человек (commit в ветке → `git switch main && git merge --no-ff batch/<N>-<slug>` → удалить ветку → чистый `main`);
+  6. следующий шаг для планировщика: что передать в `plan` и какой батч планировать дальше.
+- Пользователь передаёт планировщику путь к файлу, а не копипастит текст отчёта.
+- После разбора/планирования `plan` сохраняет результат для `helper` в `.opencode/artifacts/handoff/plan-batch-<N>-for-helper.txt` (или `plan-review-for-helper.txt`).
+- Обязательные разделы файла для `helper`:
+  1. что проверено (входной файл `batch-N-for-planner.txt`, `git status`/`git log`, `PLAN.md`, `REFACTOR_DECISIONS.md`);
+  2. вердикт по предыдущему батчу (ок / замечания с файлом и строкой);
+  3. план следующего батча: цель, ветка, файлы, шаги, проверки, риски, критерии Done, commit message;
+  4. диспетчеризация: кого/что звать (`explorer`/`explore`, `build`, `reviewer`, `data-validator`, `config-helper`, `browser-checker`, `/audit`, `/sync-docs`) и что НЕ нужно;
+  5. открытые вопросы/развилки для `helper` и человека.
+- Пользователь передаёт `helper` путь к файлу, а не текст из чата.
+- Fallback (если встроенный plan-режим не даёт писать в репозиторий): `plan` сохраняет отчёт в `%USERPROFILE%\.opencode\plan\plan-batch-<N>-for-helper.txt`; `helper` читает оттуда; при желании человек копирует его в `.opencode/artifacts/handoff/` командой `Copy-Item`.
+
 ## Браузер (OpenCode Browse)
 
 - OpenCode Browse используется только для локальной визуальной проверки приложения: http://localhost:5173 (Vite) и http://localhost:5000 (API), при необходимости 127.0.0.1.
