@@ -25,11 +25,7 @@
       "model": "opencode-go/deepseek-v4.1-flash#high"
     },
     "plan": {
-      "model": "opencode-go/glm-5.3#high",
-      "permissions": [
-        { "action": "edit", "resource": "*", "effect": "deny" },
-        { "action": "edit", "resource": ".opencode/artifacts/handoff/**", "effect": "allow" }
-      ]
+      "model": "opencode-go/glm-5.3#high"
     },
     "general": {
       "model": "opencode-go/deepseek-v4.1-flash#high"
