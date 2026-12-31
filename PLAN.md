@@ -52,9 +52,35 @@
 - [x] REFACTOR_DECISIONS.md: решения по поиску, контенту и будущему этапу БД
 - [x] .opencode/checklists/ui-smoke.md: «меч» → «одноручное»
 
-## Батчи 7–10 (запланированы)
+## Батч 7 — typecheck server/tests + type-only imports
 
-- [ ] Батч 7 — typecheck server/tests + type-only imports
-- [ ] Батч 8 — mobile drawer + pushState-история выбора
-- [ ] Батч 9 — Playwright E2E smoke
-- [ ] Батч 10 — GET /health (liveness)
+- [ ] server/package.json: скрипт `typecheck:tests` (`tsc --noEmit -p tests/tsconfig.json`)
+- [ ] package.json: корневой `typecheck` дополнить `yarn workspace server typecheck:tests`
+- [ ] client/eslint.config.js: правило `@typescript-eslint/consistent-type-imports` (`error`, `type-imports`, `separate-type-imports`)
+- [ ] client/src/config/constants.ts, ui/SafeImage.tsx, CharacterCard.tsx, CardWeapons.tsx, CardProfile.tsx, CardGameplay.tsx, CardArtifacts.tsx: value-импорты типов → `import type`
+- [ ] AGENTS.md, README.md: актуализировать описание `yarn typecheck` и `yarn lint`
+- [ ] REFACTOR_DECISIONS.md: запись «инженерный baseline (батч 7)»
+- [ ] Проверки: `yarn typecheck`, `yarn lint`, `yarn test`, `yarn build`, `yarn validate:data`, `yarn format:check`
+- [ ] PLAN.md и SESSION_LOG.md: отметить батч 7 после зелёных проверок
+
+## Батч 8 — mobile drawer + pushState-история выбора
+
+- [ ] Выбрать и зафиксировать UX-вариант для узких экранов (desktop-only / drawer / stacked)
+- [ ] Сайдбар: адаптивное поведение вместо жёстких 320px на узком viewport
+- [ ] История выбора: `pushState` + корректные back/forward (`popstate`) вместо одного `replaceState`
+- [ ] Тесты хука выбора и интеграционные тесты App
+- [ ] Проверки + `/browser-check` (узкий viewport, `?char=`, back/forward)
+- [ ] Обновить PLAN.md и SESSION_LOG.md
+
+## Батч 9 — Playwright E2E smoke
+
+- [ ] Playwright + 3–5 критичных сценариев (загрузка, выбор/`?char=`, поиск, частичная ошибка + retry, адаптивность)
+- [ ] Скрипт запуска в package.json + шаг CI
+- [ ] Обновить README/PLAN.md/SESSION_LOG.md
+- [ ] Проверки: typecheck, lint, test, build, validate:data, format:check, Playwright
+
+## Батч 10 — GET /health (liveness)
+
+- [ ] Роут `/health` (liveness) + тест API
+- [ ] Описание в README
+- [ ] Проверки и обновление PLAN.md/SESSION_LOG.md
