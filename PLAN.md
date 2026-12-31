@@ -46,3 +46,15 @@
 - [x] error boundary
 - [x] a11y, тесты
 - [x] деплинк ?char=
+
+## Батч 6 — регистрация решений (docs-only)
+
+- [x] REFACTOR_DECISIONS.md: решения по поиску, контенту и будущему этапу БД
+- [x] .opencode/checklists/ui-smoke.md: «меч» → «одноручное»
+
+## Батчи 7–10 (запланированы)
+
+- [ ] Батч 7 — typecheck server/tests + type-only imports
+- [ ] Батч 8 — mobile drawer + pushState-история выбора
+- [ ] Батч 9 — Playwright E2E smoke
+- [ ] Батч 10 — GET /health (liveness)

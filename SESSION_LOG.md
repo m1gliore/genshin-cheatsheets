@@ -1,5 +1,11 @@
 # Session log
 
+## 2026-12-31 — батч 6: регистрация решений (docs-only)
+
+- **Сделано:** в `REFACTOR_DECISIONS.md` зафиксированы решения по поиску (алиас «меч» отклонён, B1 без изменений), контенту (ролевые варианты и E1 сохраняются, D1 без изменений) и будущему этапу БД; `ui-smoke.md` обновлён на «одноручное»; в `PLAN.md` добавлены батч 6 и план батчей 7–10.
+- **Осталось:** батчи 7–10.
+- **Проверки:** typecheck, lint, test, build, validate:data, format:check — зелёные.
+
 ## 2026-12-29 — батч 5: декомпозиция App и деплинк ?char=
 
 - **Сделано:** `App.tsx` разгружен: `Sidebar` (`Filters`, `CharacterList`), `useCharacterSelection`, UI-компоненты `Spinner`/`RetryButton`/`ResourceErrorBanner`; деплинк `?char=<id>` без роутера (`URLSearchParams`, `history.replaceState`, `popstate`, сброс невалидного id и очистка параметра), ремаунт карточки по `key` и CSS-анимация сохранены; добавлены тесты хука и интеграционные тесты App.
