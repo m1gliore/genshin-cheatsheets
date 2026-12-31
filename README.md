@@ -27,19 +27,19 @@ yarn dev
 
 ## Скрипты
 
-| Команда                       | Что делает                                                     |
-| ----------------------------- | -------------------------------------------------------------- |
-| `yarn dev`                    | Запускает клиент и сервер одновременно (`concurrently`)        |
-| `yarn dev:client`             | Только Vite dev-сервер                                         |
-| `yarn dev:server`             | Только API-сервер через `tsx watch`                            |
-| `yarn typecheck`              | Проверяет `shared` + `server` (`tsc -b`) и `client`            |
-| `yarn lint`                   | ESLint для `client`, `server` и `shared`                       |
-| `yarn format`                 | Форматирует проект Prettier                                    |
-| `yarn format:check`           | Проверяет форматирование без изменений файлов                  |
-| `yarn test`                   | Запускает Vitest в `server` и `client`                         |
-| `yarn validate:data`          | Проверяет JSON-данные, ссылки и наличие изображений            |
-| `yarn build`                  | Валидация данных → сборка сервера → typecheck и сборка клиента |
-| `yarn workspace server start` | Запуск собранного сервера (`server/dist/index.js`)             |
+| Команда                       | Что делает                                                                                                  |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `yarn dev`                    | Запускает клиент и сервер одновременно (`concurrently`)                                                     |
+| `yarn dev:client`             | Только Vite dev-сервер                                                                                      |
+| `yarn dev:server`             | Только API-сервер через `tsx watch`                                                                         |
+| `yarn typecheck`              | Проверяет `shared` + `server` (`tsc -b`), `server/tests` (`tsc --noEmit -p tests/tsconfig.json`) и `client` |
+| `yarn lint`                   | ESLint для `client`, `server` и `shared`                                                                    |
+| `yarn format`                 | Форматирует проект Prettier                                                                                 |
+| `yarn format:check`           | Проверяет форматирование без изменений файлов                                                               |
+| `yarn test`                   | Запускает Vitest в `server` и `client`                                                                      |
+| `yarn validate:data`          | Проверяет JSON-данные, ссылки и наличие изображений                                                         |
+| `yarn build`                  | Валидация данных → сборка сервера → typecheck и сборка клиента                                              |
+| `yarn workspace server start` | Запуск собранного сервера (`server/dist/index.js`)                                                          |
 
 `yarn build` создаёт `server/dist` и `client/dist`. В production сервер не раздаёт статику клиента: `client/dist` публикуется отдельно (статический хостинг или reverse proxy), а `server/dist` запускается как API-процесс. Если `client/public` (или `PUBLIC_DIR`) рядом нет, сервер стартует без проверки изображений, выводя предупреждение; строгая проверка изображений выполняется `yarn validate:data` на этапе сборки/CI.
 

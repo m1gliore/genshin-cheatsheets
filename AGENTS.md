@@ -9,8 +9,8 @@
 
 ## Команды (из корня)
 
-- `yarn typecheck` — `tsc -b` (shared+server) + `tsc --noEmit` клиента
-- `yarn lint` — eslint в client (TS/TSX)
+- `yarn typecheck` — `tsc -b` (shared+server) + `tsc --noEmit -p tests/tsconfig.json` (server/tests) + `tsc --noEmit` клиента
+- `yarn lint` — eslint: client (TS/TSX) + server (src, tests, shared)
 - `yarn test` — vitest: server + client
 - `yarn validate:data` — `tsx server/src/scripts/validateData.ts`
 - `yarn build` — validate:data → server build → client build

@@ -84,3 +84,13 @@
 - Один батч = ветка `batch/<N>-<slug>` от чистого `main` + один коммит (человек).
 - Merge в `main` после проверок и ревью `reviewer`; следующий батч — только с чистого `main`.
 - Агенты коммиты и merge не делают; инфраструктурные `chore(...)` — прямо в `main`.
+
+### 2026-12-31 — инженерный baseline (батч 7)
+
+- Typecheck server/tests: отдельный noEmit-прогон
+  tsc --noEmit -p tests/tsconfig.json из корневого yarn typecheck;
+  production build (tsc -b) тесты не включает.
+- Импорты типов: включено @typescript-eslint/consistent-type-imports
+  (без новой зависимости), стиль — отдельные import type.
+  verbatimModuleSyntax и type-aware lint клиента НЕ включены
+  (отложено осознанно).

@@ -1,4 +1,4 @@
-import { ElementType, WeaponType } from '@shared/types';
+import type { ElementType, WeaponType } from '@shared/types';
 import {
   Droplets,
   Snowflake,
@@ -13,8 +13,8 @@ import {
   Pickaxe,
   Crosshair,
   HelpCircle,
-  LucideIcon,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 
 // --- ИНТЕРФЕЙСЫ ---
 export interface ElementConfig {

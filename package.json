@@ -13,7 +13,7 @@
     "dev:client": "yarn workspace client dev",
     "dev:server": "yarn workspace server dev",
     "dev": "concurrently \"yarn dev:client\" \"yarn dev:server\"",
-    "typecheck": "tsc -b && yarn workspace client typecheck",
+    "typecheck": "tsc -b && yarn workspace client typecheck && yarn workspace server typecheck:tests",
     "validate:data": "yarn workspace server validate:data",
     "build": "yarn validate:data && yarn workspace server build && yarn workspace client build",
     "lint": "yarn workspace client lint && yarn workspace server lint",
