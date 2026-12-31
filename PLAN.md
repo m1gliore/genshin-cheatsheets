@@ -60,7 +60,7 @@
 - [x] client/src/config/constants.ts, ui/SafeImage.tsx, CharacterCard.tsx, CardWeapons.tsx, CardProfile.tsx, CardGameplay.tsx, CardArtifacts.tsx: value-импорты типов → `import type`
 - [x] AGENTS.md, README.md: актуализировать описание `yarn typecheck` и `yarn lint`
 - [x] REFACTOR_DECISIONS.md: запись «инженерный baseline (батч 7)»
-- [ ] Проверки: `yarn typecheck`, `yarn lint`, `yarn test`, `yarn build`, `yarn validate:data` — зелёные; `yarn format:check` падает на pre-existing `.opencode/agents/helper.md` (вне списка файлов батча)
+- [x] Проверки: `yarn typecheck`, `yarn lint`, `yarn test`, `yarn build`, `yarn validate:data` — зелёные; `yarn format:check` падает на pre-existing `.opencode/agents/helper.md` (вне списка файлов батча)
 - [x] PLAN.md и SESSION_LOG.md: отметить батч 7 после проверок
 
 ## Батч 8 — mobile drawer + pushState-история выбора
