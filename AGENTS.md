@@ -40,6 +40,19 @@
 4. Решения по развилкам — в `REFACTOR_DECISIONS.md`.
 5. В конце сессии — саммари в `SESSION_LOG.md`.
 
+## Ветки и коммиты
+
+- Каждый батч выполняется в отдельной ветке от чистого `main`: `batch/<N>-<slug>`
+  (пример: `batch/7-server-tests-typecheck`).
+- Один батч = один коммит. Коммит и merge делает человек; агент не запускает
+  `git add / commit / push` и не мержит.
+- После зелёных проверок (typecheck, lint, test, build, validate:data, format:check)
+  и ревью `reviewer` ветка мержится в `main`
+  (`git switch main && git merge --no-ff batch/<N>-<slug>`), затем удаляется.
+- Следующий батч начинается только с чистого `main` и новой ветки.
+- Инфраструктурные изменения (агенты, конфиги OpenCode) можно коммитить прямо в `main`
+  отдельным `chore(...)`.
+
 ## Файлы памяти
 
 - `CODE_REVIEW.md` — исходный аудит.
