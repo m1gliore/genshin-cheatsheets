@@ -184,6 +184,49 @@ describe('App', () => {
     expect(mockedFetchCharacter).not.toHaveBeenCalled();
   });
 
+  it('открывает drawer, закрывает по Escape и возвращает фокус на кнопку', async () => {
+    render(<App />);
+    await screen.findByLabelText('Поиск персонажа');
+
+    const menuButton = screen.getByRole('button', { name: 'Открыть список персонажей' });
+    const sidebar = screen.getByRole('complementary', { name: 'Список персонажей' });
+
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+    expect(sidebar).toHaveClass('-translate-x-full');
+    expect(document.body.style.overflow).toBe('');
+
+    fireEvent.click(menuButton);
+
+    expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+    expect(sidebar).toHaveClass('translate-x-0');
+    expect(document.body.style.overflow).toBe('hidden');
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+    expect(sidebar).toHaveClass('-translate-x-full');
+    expect(document.body.style.overflow).toBe('');
+    expect(menuButton).toHaveFocus();
+  });
+
+  it('закрывает drawer после выбора персонажа и пишет выбор в историю через pushState', async () => {
+    const pushSpy = vi.spyOn(window.history, 'pushState');
+    render(<App />);
+    await screen.findByLabelText('Поиск персонажа');
+
+    const menuButton = screen.getByRole('button', { name: 'Открыть список персонажей' });
+    fireEvent.click(menuButton);
+    fireEvent.click(screen.getByRole('button', { name: 'Водяница' }));
+
+    expect(await screen.findByRole('heading', { name: 'Водяница' })).toBeInTheDocument();
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+    expect(window.location.search).toBe('?char=vodyanitsa');
+    expect(pushSpy).toHaveBeenCalledTimes(1);
+    expect(menuButton).toHaveFocus();
+
+    pushSpy.mockRestore();
+  });
+
   it('реагирует на popstate: открывает персонажа из URL и сбрасывает выбор', async () => {
     render(<App />);
     await screen.findByLabelText('Поиск персонажа');

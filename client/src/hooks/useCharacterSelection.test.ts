@@ -41,15 +41,17 @@ describe('useCharacterSelection', () => {
   it('игнорирует невалидный ?char= и убирает параметр из URL', () => {
     window.history.replaceState(null, '', '/?char=unknown');
     const replaceSpy = vi.spyOn(window.history, 'replaceState');
+    const pushSpy = vi.spyOn(window.history, 'pushState');
 
     const { result } = renderHook(() => useCharacterSelection(characterIds));
 
     expect(result.current.activeCharId).toBeNull();
     expect(window.location.search).toBe('');
     expect(replaceSpy).toHaveBeenCalledTimes(1);
+    expect(pushSpy).not.toHaveBeenCalled();
   });
 
-  it('при выборе записывает ?char= через replaceState и не использует pushState', () => {
+  it('при выборе записывает ?char= через pushState', () => {
     const pushSpy = vi.spyOn(window.history, 'pushState');
     const replaceSpy = vi.spyOn(window.history, 'replaceState');
     const { result } = renderHook(() => useCharacterSelection(characterIds));
@@ -60,12 +62,28 @@ describe('useCharacterSelection', () => {
 
     expect(result.current.activeCharId).toBe('alyosha');
     expect(window.location.search).toBe('?char=alyosha');
-    expect(replaceSpy).toHaveBeenCalledTimes(1);
-    expect(pushSpy).not.toHaveBeenCalled();
+    expect(pushSpy).toHaveBeenCalledTimes(1);
+    expect(replaceSpy).not.toHaveBeenCalled();
+  });
+
+  it('не создаёт новую запись при повторном выборе того же id', () => {
+    const pushSpy = vi.spyOn(window.history, 'pushState');
+    const { result } = renderHook(() => useCharacterSelection(characterIds));
+
+    act(() => {
+      result.current.selectCharacter('valeriy');
+      result.current.selectCharacter('valeriy');
+    });
+
+    expect(result.current.activeCharId).toBe('valeriy');
+    expect(window.location.search).toBe('?char=valeriy');
+    expect(pushSpy).toHaveBeenCalledTimes(1);
   });
 
   it('сохраняет другие query-параметры и hash при выборе и сбросе', () => {
     window.history.replaceState(null, '', '/?tab=weapons#top');
+    const pushSpy = vi.spyOn(window.history, 'pushState');
+    const replaceSpy = vi.spyOn(window.history, 'replaceState');
     const { result } = renderHook(() => useCharacterSelection(characterIds));
 
     act(() => {
@@ -82,9 +100,12 @@ describe('useCharacterSelection', () => {
     expect(result.current.activeCharId).toBeNull();
     expect(window.location.search).toBe('?tab=weapons');
     expect(window.location.hash).toBe('#top');
+    expect(pushSpy).toHaveBeenCalledTimes(2);
+    expect(replaceSpy).not.toHaveBeenCalled();
   });
 
   it('игнорирует попытку выбрать неизвестный id', () => {
+    const pushSpy = vi.spyOn(window.history, 'pushState');
     const { result } = renderHook(() => useCharacterSelection(characterIds));
 
     act(() => {
@@ -93,6 +114,7 @@ describe('useCharacterSelection', () => {
 
     expect(result.current.activeCharId).toBeNull();
     expect(window.location.search).toBe('');
+    expect(pushSpy).not.toHaveBeenCalled();
   });
 
   it('обновляет выбор при popstate и сбрасывает невалидный id', () => {

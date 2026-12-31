@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { Sparkles } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Menu, Sparkles } from 'lucide-react';
 import CharacterCard from './components/CharacterCard/CharacterCard';
 import Sidebar from './components/Sidebar/Sidebar';
 import ResourceErrorBanner, { type ResourceError } from './components/ui/ResourceErrorBanner';
@@ -11,6 +11,30 @@ import { useGameData } from './hooks/useGameData';
 
 export default function App() {
   const { characters, artifacts, weapons, retryFailed } = useGameData();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  const closeDrawer = useCallback(() => {
+    setDrawerOpen(false);
+    menuButtonRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeDrawer();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [drawerOpen, closeDrawer]);
 
   const characterIds = useMemo(
     () => (characters.data ? characters.data.map((character) => character.id) : null),
@@ -62,15 +86,29 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen bg-slate-950 text-slate-200 font-sans selection:bg-cyan-500/30 flex overflow-hidden">
+    <div className="h-dvh bg-slate-950 text-slate-200 font-sans selection:bg-cyan-500/30 flex overflow-hidden">
       <Sidebar
         characters={characters.data ?? []}
         activeCharId={activeCharId}
         onSelectCharacter={selectCharacter}
+        drawerOpen={drawerOpen}
+        onCloseDrawer={closeDrawer}
       />
 
-      <div className="flex-1 relative h-full flex flex-col items-center p-8 overflow-hidden">
+      <div className="relative flex h-full min-w-0 flex-1 flex-col items-center overflow-hidden p-4 pt-16 md:p-8">
         <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-950 to-black transition-colors duration-1000 -z-10" />
+
+        <button
+          ref={menuButtonRef}
+          type="button"
+          aria-label="Открыть список персонажей"
+          aria-expanded={drawerOpen}
+          aria-controls="character-sidebar"
+          onClick={() => setDrawerOpen(true)}
+          className="md:hidden absolute left-4 top-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-900/90 text-slate-200 shadow-lg transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+        >
+          <Menu className="h-5 w-5" aria-hidden="true" />
+        </button>
 
         {resourceErrors.length > 0 && (
           <ResourceErrorBanner errors={resourceErrors} onRetry={retryFailed} />

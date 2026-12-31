@@ -5,7 +5,9 @@ function readCharacterIdFromUrl(): string | null {
   return value !== null && value.length > 0 ? value : null;
 }
 
-function writeCharacterIdToUrl(id: string | null): void {
+type HistoryUpdateMode = 'push' | 'replace';
+
+function writeCharacterIdToUrl(id: string | null, mode: HistoryUpdateMode): void {
   const url = new URL(window.location.href);
   const currentId = url.searchParams.get('char');
 
@@ -17,7 +19,12 @@ function writeCharacterIdToUrl(id: string | null): void {
     url.searchParams.set('char', id);
   }
 
-  window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+  if (mode === 'push') {
+    window.history.pushState(window.history.state, '', nextUrl);
+  } else {
+    window.history.replaceState(window.history.state, '', nextUrl);
+  }
 }
 
 export interface CharacterSelection {
@@ -43,7 +50,7 @@ export function useCharacterSelection(characterIds: readonly string[] | null): C
     if (urlId !== null && characterIds.includes(urlId)) return;
 
     if (urlId !== null || new URLSearchParams(window.location.search).has('char')) {
-      writeCharacterIdToUrl(null);
+      writeCharacterIdToUrl(null, 'replace');
     }
   }, [characterIds]);
 
@@ -58,7 +65,7 @@ export function useCharacterSelection(characterIds: readonly string[] | null): C
 
       if (characterIds !== null && !characterIds.includes(urlId)) {
         setSelectedCharId(null);
-        writeCharacterIdToUrl(null);
+        writeCharacterIdToUrl(null, 'replace');
         return;
       }
 
@@ -73,14 +80,14 @@ export function useCharacterSelection(characterIds: readonly string[] | null): C
     (id: string) => {
       if (characterIds === null || !characterIds.includes(id)) return;
       setSelectedCharId(id);
-      writeCharacterIdToUrl(id);
+      writeCharacterIdToUrl(id, 'push');
     },
     [characterIds],
   );
 
   const clearSelection = useCallback(() => {
     setSelectedCharId(null);
-    writeCharacterIdToUrl(null);
+    writeCharacterIdToUrl(null, 'push');
   }, []);
 
   return { activeCharId, selectCharacter, clearSelection };
