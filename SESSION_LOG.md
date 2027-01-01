@@ -1,5 +1,11 @@
 # Session log
 
+## 2027-01-01 — батч 9: Playwright E2E smoke
+
+- **Сделано:** `playwright.config.ts` (Chromium-only, baseURL 5173, webServer для API 5000 и Vite 5173, `reuseExistingServer` локально), `e2e/ui-smoke.spec.ts` — 8 групп S1–S8 (11 тестов), без сценария «меч»; `tsconfig.e2e.json` + `yarn typecheck:e2e` включён в `yarn typecheck`; CI устанавливает Chromium и запускает E2E; обновлены README, REFACTOR_DECISIONS, AGENTS, `.gitignore` (артефакты E2E игнорируются).
+- **Осталось:** батч 10 (GET `/health`); контентная итерация и БД вне плана. Все неблокирующие замечания reviewer перенесены в `.opencode/artifacts/handoff/batch-9-for-planner.txt` со статусами.
+- **Проверки:** typecheck, lint, test (server 29, client 45), build, validate:data, format:check — зелёные; Chromium установлен через `yarn test:e2e:install`; `yarn test:e2e` дважды подряд — 11 passed (32.2s) и 11 passed (29.6s); reviewer — APPROVE. Локальный E2E (~20–32s) + установка Chromium укладываются в текущий CI job (timeout 15 мин).
+
 ## 2026-12-31 — батч 8: mobile drawer + pushState-история
 
 - **Сделано:** `useCharacterSelection` — `pushState` при выборе и сбросе, `replaceState` только для очистки невалидного `?char=`, сохранение прочих query/hash, повторный выбор того же id не создаёт запись; drawer-сайдбар на < 768px (кнопка с `aria-label`/`aria-expanded`/`aria-controls`, закрытие по Escape/выбору/крестику/backdrop, возврат фокуса на кнопку, блокировка прокрутки `body`, `h-dvh`), desktop без изменений; обновлены тесты хука и App, `ui-smoke.md` (pushState-семантика).

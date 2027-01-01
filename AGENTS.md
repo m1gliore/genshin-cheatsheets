@@ -9,12 +9,15 @@
 
 ## Команды (из корня)
 
-- `yarn typecheck` — `tsc -b` (shared+server) + `tsc --noEmit -p tests/tsconfig.json` (server/tests) + `tsc --noEmit` клиента
+- `yarn typecheck` — `tsc -b` (shared+server) + `tsc --noEmit -p tests/tsconfig.json` (server/tests) + `tsc --noEmit` клиента + `tsc --noEmit -p tsconfig.e2e.json` (E2E)
 - `yarn lint` — eslint: client (TS/TSX) + server (src, tests, shared)
 - `yarn test` — vitest: server + client
 - `yarn validate:data` — `tsx server/src/scripts/validateData.ts`
 - `yarn build` — validate:data → server build → client build
 - `yarn format:check` / `yarn format` — prettier
+- `yarn test:e2e` — Playwright E2E smoke (Chromium)
+- `yarn test:e2e:install` — установка Chromium для E2E (`playwright install chromium`)
+- `yarn typecheck:e2e` — `tsc --noEmit -p tsconfig.e2e.json` (спеки + playwright.config.ts)
 
 ## Ограничения
 
@@ -22,7 +25,8 @@
 - Tailwind: никакой интерполяции классов — только полные литералы.
 - Сервер в перспективе мигрирует на Nest.js: сервисы/схемы/config — framework-agnostic.
   Express-специфичную обвязку не трогать, если не входит в задачу явно.
-- Новые зависимости — только с обоснованием. Разрешено: `zod` в `server`.
+- Новые зависимости — только с обоснованием. Разрешено: `zod` в `server`;
+  `@playwright/test` (devDependency в корне) — для E2E-батча 9.
 - Не переписывать готовое. Расхождение с CODE_REVIEW.md — сообщать, не править молча.
 - Не менять тесты под код. Тест меняется, только если задача — про тест.
 - Не использовать `any`, `@ts-ignore`, `@ts-expect-error` без явного разрешения.
@@ -80,6 +84,8 @@
   4. отклонения от плана и открытые вопросы;
   5. «Что делать с этим батчем»: конкретные следующие шаги и диспетчеризация — что запускать (`reviewer` или `/audit` по `git diff` до коммита; `/sync-docs`, если `PLAN.md`/`SESSION_LOG.md` ещё не обновлены; `data-validator` только если менялись `server/data/*.json`; `browser-checker` только если менялся UI; `config-helper` если менялись конфиги), что НЕ нужно и почему, и что делает человек (commit в ветке → `git switch main && git merge --no-ff batch/<N>-<slug>` → удалить ветку → чистый `main`);
   6. следующий шаг для планировщика: что передать в `plan` и какой батч планировать дальше.
+- В отчёт `batch-<N>-for-planner.txt` переносить ВСЕ замечания `reviewer` — включая неблокирующие — с файлом/строкой и статусом: «исправлено» / «осознанно отложено» / «вопрос helper».
+- В отчёт `plan-batch-<N>-for-helper.txt` включать все неблокирующие замечания и решения по ним; не ограничиваться строкой «APPROVE».
 - Пользователь передаёт планировщику путь к файлу, а не копипастит текст отчёта.
 - После разбора/планирования `plan` сохраняет результат для `helper` в `.opencode/artifacts/handoff/plan-batch-<N>-for-helper.txt` (или `plan-review-for-helper.txt`).
 - Обязательные разделы файла для `helper`:

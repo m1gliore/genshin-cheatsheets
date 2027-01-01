@@ -27,19 +27,22 @@ yarn dev
 
 ## Скрипты
 
-| Команда                       | Что делает                                                                                                  |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `yarn dev`                    | Запускает клиент и сервер одновременно (`concurrently`)                                                     |
-| `yarn dev:client`             | Только Vite dev-сервер                                                                                      |
-| `yarn dev:server`             | Только API-сервер через `tsx watch`                                                                         |
-| `yarn typecheck`              | Проверяет `shared` + `server` (`tsc -b`), `server/tests` (`tsc --noEmit -p tests/tsconfig.json`) и `client` |
-| `yarn lint`                   | ESLint для `client`, `server` и `shared`                                                                    |
-| `yarn format`                 | Форматирует проект Prettier                                                                                 |
-| `yarn format:check`           | Проверяет форматирование без изменений файлов                                                               |
-| `yarn test`                   | Запускает Vitest в `server` и `client`                                                                      |
-| `yarn validate:data`          | Проверяет JSON-данные, ссылки и наличие изображений                                                         |
-| `yarn build`                  | Валидация данных → сборка сервера → typecheck и сборка клиента                                              |
-| `yarn workspace server start` | Запуск собранного сервера (`server/dist/index.js`)                                                          |
+| Команда                       | Что делает                                                                                           |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `yarn dev`                    | Запускает клиент и сервер одновременно (`concurrently`)                                              |
+| `yarn dev:client`             | Только Vite dev-сервер                                                                               |
+| `yarn dev:server`             | Только API-сервер через `tsx watch`                                                                  |
+| `yarn typecheck`              | Проверяет `shared` + `server` (`tsc -b`), `server/tests`, `client` и E2E-спеки (`tsconfig.e2e.json`) |
+| `yarn typecheck:e2e`          | Проверяет только `e2e/**` и `playwright.config.ts` (`tsc --noEmit -p tsconfig.e2e.json`)             |
+| `yarn lint`                   | ESLint для `client`, `server` и `shared`                                                             |
+| `yarn format`                 | Форматирует проект Prettier                                                                          |
+| `yarn format:check`           | Проверяет форматирование без изменений файлов                                                        |
+| `yarn test`                   | Запускает Vitest в `server` и `client`                                                               |
+| `yarn test:e2e`               | Playwright E2E smoke в Chromium (поднимает API :5000 и Vite :5173 через `webServer`)                 |
+| `yarn test:e2e:install`       | Устанавливает Chromium для Playwright (`playwright install chromium`)                                |
+| `yarn validate:data`          | Проверяет JSON-данные, ссылки и наличие изображений                                                  |
+| `yarn build`                  | Валидация данных → сборка сервера → typecheck и сборка клиента                                       |
+| `yarn workspace server start` | Запуск собранного сервера (`server/dist/index.js`)                                                   |
 
 `yarn build` создаёт `server/dist` и `client/dist`. В production сервер не раздаёт статику клиента: `client/dist` публикуется отдельно (статический хостинг или reverse proxy), а `server/dist` запускается как API-процесс. Если `client/public` (или `PUBLIC_DIR`) рядом нет, сервер стартует без проверки изображений, выводя предупреждение; строгая проверка изображений выполняется `yarn validate:data` на этапе сборки/CI.
 
@@ -168,7 +171,8 @@ shared/
 - `yarn test` запускает Vitest в двух workspace:
   - `server/tests/` — `config.test.ts`, `dataService.test.ts` (eager-загрузка, mtime, ошибки), `dataValidation.test.ts` (zod-схемы и семантический валидатор) и `api.test.ts` (интеграционные тесты API через `createApp()`, сервер слушает случайный порт localhost);
   - `client/src/**/*.test.ts(x)` — поиск и фильтры, `App.test.tsx` (включая деплинк `?char=` и частичную загрузку), `useCharacterSelection.test.ts` (URL, `replaceState`, `popstate`), состояния компонентов карточек, доступность тултипа, целостность конфигурации иконок и `api.ts`.
-- GitHub Actions (`.github/workflows/ci.yml`, Node 22) выполняет `yarn install --frozen-lockfile`, `yarn validate:data`, `yarn typecheck`, `yarn lint`, `yarn format:check`, `yarn test` и `yarn build`.
+- `yarn test:e2e` запускает Playwright smoke (`e2e/ui-smoke.spec.ts`, только Chromium) против реального API и Vite. `playwright.config.ts` управляет обоими серверами через `webServer` (`yarn dev:server` для API :5000 и `yarn dev:client` для Vite :5173); локально уже запущенные серверы переиспользуются (`reuseExistingServer`), в CI — запускаются заново. Спеки покрывают загрузку и карточку, deeplink/историю pushState, поиск, фильтры, mobile drawer 390×844, тултипы, частичную ошибку `/api/weapons` с retry и консоль. Перед первым локальным запуском браузер ставится `yarn test:e2e:install`. Артефакты прогона (`test-results/`, `playwright-report/`, `.playwright/`) в `.gitignore` и в репозиторий не попадают.
+- GitHub Actions (`.github/workflows/ci.yml`, Node 22) выполняет `yarn install --frozen-lockfile`, `yarn validate:data`, `yarn typecheck`, `yarn lint`, `yarn format:check`, `yarn test`, `yarn build`, установку Chromium (`yarn playwright install --with-deps chromium`) и `yarn test:e2e`.
 - Форматирование — Prettier (`.prettierrc.json`, `.prettierignore`); отступы и окончания строк описаны также в `.editorconfig`. Папки `server/data`, `client/public` и `CODE_REVIEW.md` исключены из Prettier, JSON-данные сохраняют CRLF и не имеют завершающего перевода строки.
 
 ## Технические заметки
