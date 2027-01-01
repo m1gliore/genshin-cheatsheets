@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import Tooltip from './Tooltip';
 
@@ -10,22 +10,40 @@ describe('Tooltip', () => {
         stats={[{ label: 'Приоритет', value: 'Высокий' }]}
         description="Описание"
       >
-        <button type="button">Триггер</button>
+        <span tabIndex={0}>Триггер</span>
       </Tooltip>,
     );
 
-    const button = screen.getByRole('button', { name: 'Триггер' });
-    fireEvent.focus(button);
+    const trigger = screen.getByRole('button', { name: 'Подробнее: Заголовок' });
+    fireEvent.focus(trigger);
 
     const tooltip = screen.getByRole('tooltip');
     expect(tooltip).toHaveTextContent('Заголовок');
     expect(tooltip).toHaveTextContent('Приоритет: Высокий');
     expect(tooltip).toHaveTextContent('Описание');
-
-    const trigger = button.closest('[tabindex]');
     expect(trigger).toHaveAttribute('aria-describedby', tooltip.id);
 
     fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  });
+
+  it('переключает тултип по Enter и Space с preventDefault', () => {
+    render(
+      <Tooltip title="Заголовок">
+        <span tabIndex={0}>Триггер</span>
+      </Tooltip>,
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Подробнее: Заголовок' });
+
+    const enterEvent = createEvent.keyDown(trigger, { key: 'Enter' });
+    fireEvent(trigger, enterEvent);
+    expect(enterEvent.defaultPrevented).toBe(true);
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Заголовок');
+
+    const spaceEvent = createEvent.keyDown(trigger, { key: ' ' });
+    fireEvent(trigger, spaceEvent);
+    expect(spaceEvent.defaultPrevented).toBe(true);
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 

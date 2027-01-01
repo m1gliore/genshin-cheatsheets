@@ -48,4 +48,16 @@ export default defineConfig([
     },
     rules: sharedRules,
   },
+  {
+    files: ['e2e/**/*.ts', 'playwright.config.ts'],
+    extends: sharedExtends,
+    languageOptions: {
+      ...sharedLanguageOptions,
+      parserOptions: {
+        tsconfigRootDir: import.meta.dirname,
+        project: './tsconfig.e2e.json',
+      },
+    },
+    rules: sharedRules,
+  },
 ]);

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type {
   FocusEvent as ReactFocusEvent,
+  KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
   ReactNode,
 } from 'react';
@@ -221,6 +222,13 @@ export default function Tooltip({
     }
   };
 
+  const handleTriggerKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    cancelScheduledClose();
+    setOpen((prev) => !prev);
+  };
+
   const handleTooltipPointerEnter = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse') cancelScheduledClose();
   };
@@ -284,6 +292,8 @@ export default function Tooltip({
     <>
       <div
         ref={triggerRef}
+        role="button"
+        aria-label={`Подробнее: ${title}`}
         tabIndex={0}
         aria-describedby={open ? tooltipId : undefined}
         className="group relative flex w-full justify-center rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
@@ -293,6 +303,7 @@ export default function Tooltip({
         onFocus={handleFocus}
         onBlur={handleBlur}
         onClick={handleClick}
+        onKeyDown={handleTriggerKeyDown}
       >
         {children}
       </div>

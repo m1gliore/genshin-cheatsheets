@@ -34,7 +34,8 @@ yarn dev
 | `yarn dev:server`             | Только API-сервер через `tsx watch`                                                                  |
 | `yarn typecheck`              | Проверяет `shared` + `server` (`tsc -b`), `server/tests`, `client` и E2E-спеки (`tsconfig.e2e.json`) |
 | `yarn typecheck:e2e`          | Проверяет только `e2e/**` и `playwright.config.ts` (`tsc --noEmit -p tsconfig.e2e.json`)             |
-| `yarn lint`                   | ESLint для `client`, `server` и `shared`                                                             |
+| `yarn lint`                   | ESLint для `client`, `server`, `shared` и `e2e`                                                      |
+| `yarn lint:e2e`               | ESLint только для `e2e/**` и `playwright.config.ts`                                                  |
 | `yarn format`                 | Форматирует проект Prettier                                                                          |
 | `yarn format:check`           | Проверяет форматирование без изменений файлов                                                        |
 | `yarn test`                   | Запускает Vitest в `server` и `client`                                                               |
@@ -130,6 +131,7 @@ shared/
 | `GET` | `/api/characters/:id` | `Character` — полная карточка, включая `gameplay` с раскрытыми командами; `404` если не найден |
 | `GET` | `/api/artifacts`      | `ArtifactsDict` — словарь артефактов по id                                                     |
 | `GET` | `/api/weapons`        | `WeaponsDict` — словарь оружия по id                                                           |
+| `GET` | `/health`             | Liveness процесса: `200 {"ok":true}` (`application/json`); целостность данных не проверяет     |
 
 Клиент получает список персонажей и справочники один раз, а при выборе персонажа запрашивает `/api/characters/:id`. Ответы кэшируются на клиенте по id; параллельные/устаревшие запросы отменяются через `AbortController`.
 
@@ -184,7 +186,7 @@ curl -i http://localhost:5000/health
 - `yarn test` запускает Vitest в двух workspace:
   - `server/tests/` — `config.test.ts`, `dataService.test.ts` (eager-загрузка, mtime, ошибки), `dataValidation.test.ts` (zod-схемы и семантический валидатор) и `api.test.ts` (интеграционные тесты API через `createApp()`, сервер слушает случайный порт localhost);
   - `client/src/**/*.test.ts(x)` — поиск и фильтры, `App.test.tsx` (включая деплинк `?char=` и частичную загрузку), `useCharacterSelection.test.ts` (URL, `replaceState`, `popstate`), состояния компонентов карточек, доступность тултипа, целостность конфигурации иконок и `api.ts`.
-- `yarn test:e2e` запускает Playwright smoke (`e2e/ui-smoke.spec.ts`, только Chromium) против реального API и Vite. `playwright.config.ts` управляет обоими серверами через `webServer` (`yarn dev:server` для API :5000 и `yarn dev:client` для Vite :5173); локально уже запущенные серверы переиспользуются (`reuseExistingServer`), в CI — запускаются заново. Спеки покрывают загрузку и карточку, deeplink/историю pushState, поиск, фильтры, mobile drawer 390×844, тултипы, частичную ошибку `/api/weapons` с retry и консоль. Перед первым локальным запуском браузер ставится `yarn test:e2e:install`. Артефакты прогона (`test-results/`, `playwright-report/`, `.playwright/`) в `.gitignore` и в репозиторий не попадают.
+- `yarn test:e2e` запускает Playwright smoke (`e2e/ui-smoke.spec.ts`, только Chromium) против реального API и Vite. `playwright.config.ts` управляет обоими серверами через `webServer` (`yarn dev:server` для API :5000 и `yarn dev:client` для Vite :5173); локально уже запущенные серверы переиспользуются (`reuseExistingServer`), в CI — запускаются заново. Спеки покрывают загрузку и карточку, deeplink/историю pushState, поиск, фильтры, mobile drawer 390×844, тултипы, частичную ошибку `/api/weapons` с retry и консоль. Перед первым локальным запуском браузер ставится `yarn test:e2e:install` (это `playwright install chromium`, без `--with-deps` и без установки системных зависимостей). В CI используется `yarn playwright install --with-deps chromium`: на чистом Linux-раннере `--with-deps` доустанавливает необходимые системные библиотеки для Chromium; скрипт `test:e2e:install` при этом не меняется. Артефакты прогона (`test-results/`, `playwright-report/`, `.playwright/`) в `.gitignore` и в репозиторий не попадают.
 - GitHub Actions (`.github/workflows/ci.yml`, Node 22) выполняет `yarn install --frozen-lockfile`, `yarn validate:data`, `yarn typecheck`, `yarn lint`, `yarn format:check`, `yarn test`, `yarn build`, установку Chromium (`yarn playwright install --with-deps chromium`) и `yarn test:e2e`.
 - Форматирование — Prettier (`.prettierrc.json`, `.prettierignore`); отступы и окончания строк описаны также в `.editorconfig`. Папки `server/data`, `client/public` и `CODE_REVIEW.md` исключены из Prettier, JSON-данные сохраняют CRLF и не имеют завершающего перевода строки.
 
