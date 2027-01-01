@@ -1,6 +1,7 @@
 {
   "name": "genshin-cheatsheets-root",
   "private": true,
+  "license": "MIT",
   "engines": {
     "node": "^22.13.0 || >=24.0.0"
   },
