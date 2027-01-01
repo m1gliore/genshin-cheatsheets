@@ -19,6 +19,11 @@ export function createApp(): express.Express {
 
   app.use('/api', apiRoutes);
 
+  // Liveness-проверка процесса (не проверяет целостность данных).
+  app.get('/health', (_req: Request, res: Response) => {
+    res.status(200).json({ ok: true });
+  });
+
   // JSON-ответ для неизвестных API-маршрутов.
   app.use('/api', (_req: Request, res: Response) => {
     res.status(404).json({ message: 'Эндпоинт API не найден' });

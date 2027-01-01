@@ -55,6 +55,13 @@ describe('API', () => {
     ]);
   });
 
+  it('GET /health отдаёт liveness-ответ 200 с точным JSON-телом', async () => {
+    const response = await fetch(`${baseUrl}/health`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toContain('application/json');
+    expect(await response.text()).toBe('{"ok":true}');
+  });
+
   it('возвращает JSON 404 для неизвестного персонажа и маршрутов', async () => {
     const characterResponse = await fetch(`${baseUrl}/api/characters/unknown`);
     expect(characterResponse.status).toBe(404);

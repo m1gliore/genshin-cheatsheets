@@ -119,3 +119,10 @@
 - Для спеков добавлен `tsconfig.e2e.json` и скрипт `yarn typecheck:e2e`
   (`tsc --noEmit -p tsconfig.e2e.json`); он же включён в корневой
   `yarn typecheck`.
+
+### 2027-01-01 — liveness-контракт (батч 10)
+
+- GET /health → 200 {"ok":true}, регистрируется до JSON-404.
+  Liveness ≠ целостность данных (это validate:data). /api/health
+  не заводится. Graceful shutdown не меняется. Helmet/CSP/rate
+  limit — вне этого решения, по модели публичного деплоя отдельно.
