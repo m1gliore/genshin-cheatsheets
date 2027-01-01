@@ -1,5 +1,12 @@
 # Session log
 
+## 2027-01-01 — chore/review-polish: закрытие бэклога reviewer батчей 9–10
+
+- **Сделано:** `@types/node` `^26.6.6` явно объявлен в корневом `package.json` (yarn.lock уже содержал объединённую запись, текстового diff нет); ESLint для `e2e/**` и `playwright.config.ts` (`lint:e2e`, включён в корневой `lint`); README — разница `test:e2e:install` vs CI `--with-deps`, строка `GET /health` в API-таблице, lint-строки; `Tooltip` — `role="button"` + `aria-label="Подробнее: ${title}"` и обработка Enter/Space с `preventDefault` + toggle; `Tooltip.test` — неинтерактивный `span` вместо вложенной кнопки, тест Enter/Space; e2e S6 — role-based локатор; консоль-helper `collectPageErrors`/`expectNoUnexpectedErrors` подключён в S3/S5/S6/S8; AGENTS/REFACTOR_DECISIONS дополнены обоснованием `@types/node`.
+- **Закрыты замечания:** 9-№3 (`@types/node`), 9-№6 (role-based S6), 9-№8 (README Playwright install), 9-№11 (ESLint e2e), 9-№12 (консоль-helper в S3/S5/S6/S8), 10-№1 (`/health` в таблице API), а также ревью-полировка Tooltip (#1 Enter/Space, #2 тест без вложенной кнопки) и обоснование в доках (#5, #6).
+- **Отложено:** CI-кэш Chromium (9-№7 — до первого реального CI-прогона); BFCache-whitelist (#3) и потенциальный console-флейк Vite WS (#4) — до первого CI; `parserOptions.project` (#7) — оставлен по явному требованию; ранее принятые waitForImagesLoaded, dev-webServer и др.
+- **Проверки:** typecheck, lint (client+server+e2e), test (server 30, client 46), build, validate:data, format:check — зелёные; `yarn test:e2e` дважды подряд — 11 passed (31.4s) и 11 passed (28.5s); reviewer — APPROVE (все замечания со статусами в `.opencode/artifacts/handoff/polish-report-for-helper.txt`).
+
 ## 2027-01-01 — батч 10: GET /health (liveness)
 
 - **Сделано:** в `server/src/app.ts` добавлен `GET /health` → `200 {"ok":true}` до JSON-404-обработчиков (graceful shutdown/404/error-middleware не тронуты); в `server/tests/api.test.ts` добавлен тест статуса, `content-type` и точного тела `{"ok":true}` (старые 404-тесты не менялись); README дополнен разделом «Liveness vs целостность данных»; запись в `REFACTOR_DECISIONS.md`. Батчи 6–10 закрыты.

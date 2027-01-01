@@ -16,7 +16,8 @@
     "typecheck": "tsc -b && yarn workspace client typecheck && yarn workspace server typecheck:tests && yarn typecheck:e2e",
     "validate:data": "yarn workspace server validate:data",
     "build": "yarn validate:data && yarn workspace server build && yarn workspace client build",
-    "lint": "yarn workspace client lint && yarn workspace server lint",
+    "lint": "yarn workspace client lint && yarn workspace server lint && yarn lint:e2e",
+    "lint:e2e": "eslint e2e playwright.config.ts",
     "test": "yarn workspace server test && yarn workspace client test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -27,6 +28,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.6",
     "@typescript/native": "npm:typescript@^7.0.2",
     "concurrently": "^10.0.7",
     "eslint": "^10.13.0",

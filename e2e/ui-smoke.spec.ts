@@ -2,6 +2,29 @@ import { expect, test, type Page, type Response } from '@playwright/test';
 
 const emptyStateText = 'Выберите персонажа для просмотра сборки';
 
+// Задокументированный dev-шум: Vite HMR может ругаться при возврате из Back/Forward Cache.
+const allowedConsoleErrors = [/WebSocket connection to .* failed: Page entered Back-Forward Cache/];
+
+function collectPageErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => {
+    errors.push(`pageerror: ${error.message}`);
+  });
+  page.on('console', (message) => {
+    if (message.type() === 'error') {
+      errors.push(`console: ${message.text()}`);
+    }
+  });
+  return errors;
+}
+
+function expectNoUnexpectedErrors(errors: string[]): void {
+  const unexpectedErrors = errors.filter(
+    (error) => !allowedConsoleErrors.some((pattern) => pattern.test(error)),
+  );
+  expect(unexpectedErrors).toEqual([]);
+}
+
 function matchesOkApi(pathname: string) {
   return (response: Response): boolean => {
     const url = new URL(response.url());
@@ -139,6 +162,7 @@ test.describe('S3 — поиск', () => {
   test('находит по имени, стихии, оружию, обрабатывает пробелы и пустой результат', async ({
     page,
   }) => {
+    const errors = collectPageErrors(page);
     await gotoApp(page);
     const search = page.getByLabel('Поиск персонажа');
 
@@ -170,6 +194,8 @@ test.describe('S3 — поиск', () => {
     await search.fill('zzz');
     await expect(page.getByText('Никого не найдено')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Алёша', exact: true })).toBeHidden();
+
+    expectNoUnexpectedErrors(errors);
   });
 });
 
@@ -210,6 +236,7 @@ test.describe('S5 — mobile drawer', () => {
   test('кнопка меню, выбор закрывает drawer, Escape закрывает и возвращает фокус', async ({
     page,
   }) => {
+    const errors = collectPageErrors(page);
     await gotoApp(page);
     const menuButton = await openMobileMenu(page);
     expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
@@ -224,6 +251,8 @@ test.describe('S5 — mobile drawer', () => {
     await expect(page.getByRole('complementary', { name: 'Список персонажей' })).toBeHidden();
     await expect(menuAfterSelect).toBeFocused();
     expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+
+    expectNoUnexpectedErrors(errors);
   });
 });
 
@@ -233,8 +262,12 @@ test.describe('S6 — tooltip', () => {
   test('открывается по hover и клавиатурному фокусу, Escape закрывает, не выходит за viewport', async ({
     page,
   }) => {
+    const errors = collectPageErrors(page);
     await gotoApp(page, '/?char=valeriy', 'valeriy');
-    const trigger = page.locator('[tabindex="0"]').first();
+    const trigger = page.getByRole('button', {
+      name: 'Подробнее: Кромсатель пиков',
+      exact: true,
+    });
     await expect(trigger).toBeVisible();
     await waitForImagesLoaded(page);
 
@@ -269,6 +302,8 @@ test.describe('S6 — tooltip', () => {
     }
     await page.keyboard.press('Escape');
     await expect(tooltip).toBeHidden();
+
+    expectNoUnexpectedErrors(errors);
   });
 });
 
@@ -316,15 +351,7 @@ test.describe('S7 — частичная ошибка и retry', () => {
 
 test.describe('S8 — консоль', () => {
   test('во время основных действий нет неизвестных ошибок страницы и консоли', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (error) => {
-      errors.push(`pageerror: ${error.message}`);
-    });
-    page.on('console', (message) => {
-      if (message.type() === 'error') {
-        errors.push(`console: ${message.text()}`);
-      }
-    });
+    const errors = collectPageErrors(page);
 
     await gotoApp(page);
     await selectCharacter(page, 'Валерий', 'valeriy');
@@ -332,6 +359,6 @@ test.describe('S8 — консоль', () => {
     await page.goBack();
     await expect(page.getByRole('heading', { name: 'Валерий' })).toBeVisible();
 
-    expect(errors).toEqual([]);
+    expectNoUnexpectedErrors(errors);
   });
 });
