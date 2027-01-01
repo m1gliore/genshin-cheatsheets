@@ -74,10 +74,10 @@
 
 ## Батч 9 — Playwright E2E smoke
 
-- [ ] Playwright + 3–5 критичных сценариев (загрузка, выбор/`?char=`, поиск, частичная ошибка + retry, адаптивность)
-- [ ] Скрипт запуска в package.json + шаг CI
-- [ ] Обновить README/PLAN.md/SESSION_LOG.md
-- [ ] Проверки: typecheck, lint, test, build, validate:data, format:check, Playwright
+- [x] Playwright + 8 групп S1–S8 (загрузка/карточка, `?char=`/история, поиск, фильтры, mobile drawer, tooltip, частичная ошибка + retry, консоль), только Chromium, без сценария «меч»
+- [x] Скрипт запуска в package.json (`test:e2e`, `test:e2e:install`, `typecheck:e2e`) + шаг CI
+- [x] Обновить README/PLAN.md/SESSION_LOG.md
+- [x] Проверки: typecheck, lint, test, build, validate:data, format:check, Playwright (два прогона подряд)
 
 ## Батч 10 — GET /health (liveness)
 

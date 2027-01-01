@@ -106,3 +106,16 @@
 - Mobile: официальная поддержка — drawer-сайдбар на < 768px (кнопка с
   aria-expanded, Escape, закрытие после выбора, возврат фокуса,
   блокировка прокрутки фона, h-dvh). Desktop без изменений.
+
+### 2027-01-01 — Playwright E2E (батч 9)
+
+- Разрешена devDependency @playwright/test (корневой workspace) +
+  Chromium в CI. Обоснование: jsdom не подтверждает реальные
+  hover/focus/history/viewport-сценарии; повторный UI smoke показал,
+  что критические пути (mobile drawer, pushState-история, поиск,
+  частичные ошибки API) должны охраняться автоматически. Только
+  Chromium; негативные сценарии — через route interception, без
+  остановки реального API; спеки кодируют семантику батча 8.
+- Для спеков добавлен `tsconfig.e2e.json` и скрипт `yarn typecheck:e2e`
+  (`tsc --noEmit -p tsconfig.e2e.json`); он же включён в корневой
+  `yarn typecheck`.

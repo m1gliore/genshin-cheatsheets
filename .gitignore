@@ -26,6 +26,9 @@ coverage/
 .vite/
 *.tmp
 *.bak
+test-results/
+playwright-report/
+.playwright/
 
 # Local agent state (keep shared agents/commands in git)
 .opencode/storage/
