@@ -195,3 +195,16 @@ curl -i http://localhost:5000/health
 - `shared` — type-only пакет: `tsc -b` эмитит только `.d.ts` в `shared/dist`, клиент резолвит `@shared/types` напрямую в `shared/types.ts` через `paths`/Vite alias.
 - `typescript-eslint` 8 не поддерживает API TypeScript 7, поэтому подключены side-by-side: `@typescript/native` (алиас `typescript` → TS 7, команда `tsc`) и `@typescript/typescript6` (алиас `typescript` для API линтера). Оба пакета объявлены и в корне, и в workspace-пакетах (`client`, `server`), чтобы typecheck и lint работали и при отдельной установке workspace.
 - `zod` подключён только в `server` (`server/src/schemas`); `shared` остаётся type-only. ESLint для `server` и `shared` настроен в корневом `eslint.config.mjs` (переносимый flat config без Express-специфичных правил), у `client` — свой `client/eslint.config.js`.
+
+## Дисклеймер
+
+Фанатский справочник, не аффилированный с HoYoverse / Cognosphere / miHoYo.
+Genshin Impact, названия персонажей, оружия, артефактов и изображения являются
+собственностью их правообладателей и используются здесь в справочных/некоммерческих
+целях. Проект не претендует на права на игровой контент.
+
+## Лицензия
+
+Исходный код проекта распространяется под лицензией MIT (см. `LICENSE`).
+Лицензия MIT не распространяется на игровые названия, изображения и иные ассеты
+Genshin Impact — они принадлежат их правообладателям.
