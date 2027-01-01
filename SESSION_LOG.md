@@ -1,5 +1,11 @@
 # Session log
 
+## 2027-01-01 — батч 10: GET /health (liveness)
+
+- **Сделано:** в `server/src/app.ts` добавлен `GET /health` → `200 {"ok":true}` до JSON-404-обработчиков (graceful shutdown/404/error-middleware не тронуты); в `server/tests/api.test.ts` добавлен тест статуса, `content-type` и точного тела `{"ok":true}` (старые 404-тесты не менялись); README дополнен разделом «Liveness vs целостность данных»; запись в `REFACTOR_DECISIONS.md`. Батчи 6–10 закрыты.
+- **Осталось:** вне текущего плана — контентная итерация (контент от владельца, `yarn validate:data` обязателен) и выбор/миграция БД отдельными ТЗ; бэклог замечаний батча 9. Отдельно: pre-existing формат-фикс `.opencode/agents/helper.md` (не входит в батч 10, отдельный chore).
+- **Проверки:** typecheck, lint, test (server 30, client 45), build, validate:data, format:check — зелёные (format:check восстановлен форматированием helper.md отдельно от батча); санити `yarn test:e2e` — 11 passed (31.1s); reviewer — APPROVE.
+
 ## 2027-01-01 — батч 9: Playwright E2E smoke
 
 - **Сделано:** `playwright.config.ts` (Chromium-only, baseURL 5173, webServer для API 5000 и Vite 5173, `reuseExistingServer` локально), `e2e/ui-smoke.spec.ts` — 8 групп S1–S8 (11 тестов), без сценария «меч»; `tsconfig.e2e.json` + `yarn typecheck:e2e` включён в `yarn typecheck`; CI устанавливает Chromium и запускает E2E; обновлены README, REFACTOR_DECISIONS, AGENTS, `.gitignore` (артефакты E2E игнорируются).

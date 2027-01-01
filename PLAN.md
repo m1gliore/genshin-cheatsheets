@@ -81,6 +81,10 @@
 
 ## Батч 10 — GET /health (liveness)
 
-- [ ] Роут `/health` (liveness) + тест API
-- [ ] Описание в README
-- [ ] Проверки и обновление PLAN.md/SESSION_LOG.md
+- [x] Роут `/health` (liveness) + тест API
+- [x] Описание в README
+- [x] Проверки и обновление PLAN.md/SESSION_LOG.md
+
+## Статус плана
+
+- [x] Батчи 6–10 закрыты
